@@ -1,0 +1,57 @@
+cmake_minimum_required(VERSION 3.9.5)
+project(furianDPI CXX)
+set(CMAKE_BUILD_TYPE Release)
+
+set(CMAKE_CXX_FLAGS "-std=c++1z")
+
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+include_directories(include)
+ 
+file(GLOB SOURCES "src/*.cc")
+ 
+add_executable(furian_dpi ${SOURCES})
+
+##################################
+# Download and install GoogleTest
+
+include(ExternalProject)
+ExternalProject_Add(gtest
+  URL https://github.com/google/googletest/archive/release-1.8.0.zip
+  # URL https://github.com/google/googletest/archive/release-1.8.0.tar.gz
+  # Comment above line, and uncomment line below to use subversion.
+  # SVN_REPOSITORY http://googletest.googlecode.com/svn/trunk/ 
+  # Uncomment line below to freeze a revision (here the one for 1.7.0)
+  # SVN_REVISION -r700
+
+  PREFIX ${CMAKE_CURRENT_BINARY_DIR}/gtest
+  INSTALL_COMMAND ""
+)
+ExternalProject_Get_Property(gtest source_dir binary_dir)
+
+################
+# Define a test
+file(GLOB SOURCES "test/*.cc")
+add_executable(furian_dpi_test ${SOURCES})
+
+######################################
+# Configure the test to use GoogleTest
+#
+# If used often, could be made a macro.
+
+add_dependencies(furian_dpi_test gtest)
+include_directories(${source_dir}/googletest/include)
+target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgtest.a)
+target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgtest_main.a)
+target_link_libraries(furian_dpi_test pthread)
+
+##################################
+# Just make the test runnable with
+#   $ make test
+
+enable_testing()
+add_test(NAME    furian_dpi_test
+         COMMAND furian_dpi_test)
+
