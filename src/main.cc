@@ -1,4 +1,6 @@
-#include "Conduit.hpp"
+
+#include "ConduitTypes.hpp"
+#include "Message.hpp"
 
 #include <iostream>
 
@@ -7,23 +9,29 @@ int main(int argc, char* argv[])
 {
     using namespace furian_dpi::conduits;
 
-    Conduit<Adapter> a1, a2;
-    Conduit<Protocol> p;
-    Conduit<int, Mux> m1, m2;
-    Conduit<Factory> f;
+    Conduit a1{ Adapter{} }, a2{ Adapter{} };
+    Conduit p1{ Protocol{} };
+    Conduit m1{ Mux{} }, m2{ Mux{} };
+    Conduit f{ Factory{} };
 
-    a1.setSideA( p );
-    p.setSideA( a1 );
-    p.setSideB( m1 );
-    m1.setSideA( p );
-    m1.setSideB(0, f);
+    a1.setSideA( p1 );
+
+    p1.setSideA( a1 );
+    p1.setSideB( m1 );
+
+    m1.setSideA( p1 );
+    m1.setSideB( f );
+
     f.setSideA( m1 );
     f.setSideB( m2 );
+
     m2.setSideA( a2 );
-    m2.setSideB(0, f);
+    m2.setSideB( f );
+
+    //a2.setSideA( m2 );
 
     Message msg;
-    a1.accept(msg);
+    a1.accept( msg );
     
     return 0;
 }

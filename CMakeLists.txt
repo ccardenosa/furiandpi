@@ -1,18 +1,17 @@
 cmake_minimum_required(VERSION 3.9.5)
 project(furianDPI CXX)
-set(CMAKE_BUILD_TYPE Release)
-
-set(CMAKE_CXX_FLAGS "-std=c++1z")
+#set(CMAKE_BUILD_TYPE Release)
+#set(CMAKE_CXX_FLAGS "-std=c++1z -O3")
+set(CMAKE_BUILD_TYPE Debug)
+set(CMAKE_CXX_FLAGS "-std=c++1z -O0 -g")
 
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/lib)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-include_directories(include)
- 
 file(GLOB SOURCES "src/*.cc")
- 
 add_executable(furian_dpi ${SOURCES})
+include_directories(include)
 
 ##################################
 # Download and install GoogleTest

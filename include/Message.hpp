@@ -16,6 +16,12 @@ public:
         std::cout << "Message received!!!\n";
     }
     
+    bool isFromA2B() const { return fromA2B_ < 2; }
+    void setFromB2A() { fromA2B_++; }
+
+private:
+
+    int fromA2B_ = 0;
 };
 
 }
