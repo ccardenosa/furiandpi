@@ -5,7 +5,7 @@ namespace furian_dpi::conduits {
 
 std::pair<Conduit*, Conduit*> ConcreteFactory::clone()
 {
-    static Conduit p2{ Protocol{} }, p3{ Protocol{} };
+    static Conduit p2{ Protocol{ TCPProtocol{} } }, p3{ Protocol{ HTTPProtocol{} } };
     p2.setSideB( p3 );
     p3.setSideA( p2 );
 

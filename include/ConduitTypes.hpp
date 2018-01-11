@@ -14,11 +14,11 @@ using conduit_type = std::variant<Protocol*, Adapter*, Mux*, Factory*>;
 
 }
 
-#include "Conduit.hpp"
+#include "ConduitDispacher.hpp"
 #include "ProtocolConduit.hpp"
 #include "MuxConduit.hpp"
 #include "AdapterConduit.hpp"
 #include "FactoryConduit.hpp"
 
-#endif //__CONDUIT_TYPES__HPP__
 
+#endif //__CONDUIT_TYPES__HPP__

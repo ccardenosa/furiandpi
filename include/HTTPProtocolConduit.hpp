@@ -1,0 +1,22 @@
+#ifndef __HTTPPROTOCOL_CONDUIT__HPP__
+#define __HTTPPROTOCOL_CONDUIT__HPP__
+
+#include <iostream>
+
+namespace furian_dpi::conduits {
+
+class HTTPProtocol
+{
+public:
+
+    constexpr auto accept(auto&& msg)
+    {
+        std::cout << "HTTPProtocol.-  [" << this << "] " << __func__ << std::endl;
+    }
+
+private:
+};
+
+}
+
+#endif  // __HTTPPROTOCOL_CONDUIT__HPP__

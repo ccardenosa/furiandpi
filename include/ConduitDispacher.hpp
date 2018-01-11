@@ -1,19 +1,18 @@
-#ifndef __CONDUIT__HPP__
-#define __CONDUIT__HPP__
+#ifndef __CONDUIT_DISPACHER__HPP__
+#define __CONDUIT_DISPACHER__HPP__
 
 #include <type_traits>
 #include <iostream>
 
 namespace furian_dpi::conduits {
 
-template<typename T>
-class PrintType;
+template<typename T> class PrintType;
 
 class Conduit
 {
 public:
 
-    Conduit(auto&& c) //: conduit_{ new std::decay_t<decltype(c)>{ c } } {}
+    explicit Conduit(auto&& c) //: conduit_{ new std::decay_t<decltype(c)>{ c } } {}
 #if 10
     {
         auto p = new std::decay_t<decltype(c)>{ c };
@@ -85,46 +84,4 @@ private:
 
 }
 
-#endif  // __CONDUIT__HPP__
-#if 0
-//template<class... Ts> struct overloaded : Ts... { using Ts::operator()...; };
-//template<class... Ts> overloaded(Ts...) -> overloaded<Ts...>;
-
-    constexpr void dispach(conduit_type v, auto&& f)
-    {
-        std::visit(overloaded {
-            [ &f ](Protocol* conduit_ptr) { f( conduit_ptr ); },
-            [ &f ](Adapter*  conduit_ptr) { f( conduit_ptr ); },
-            [ &f ](Mux*      conduit_ptr) { f( conduit_ptr ); },
-            [ &f ](Factory*  conduit_ptr) { f( conduit_ptr ); },
-        }, v);
-    }
-
-        switch( next )
-        {
-            case NextCondiut::side_a:
-            {
-                conduit_to_side_a_->accept( msg );
-                break;
-            }
-            case NextCondiut::no_conduit:
-            {
-                try {
-                    auto mux = std::get<Mux*>(conduit_to_side_b_)
-                    mux->saveFactoryConduit( conduit_to_side_b_ );
-                    
-                } catch(std::bad_variant_access& {
-                }
-                // No break...
-            }
-            case NextCondiut::side_b:
-            {
-                conduit_to_side_b_->accept( msg );
-                break;
-            }
-            default:
-            {
-                //TODO: throw
-            }
-        }
-#endif
+#endif  // __CONDUIT_DISPACHER__HPP__
