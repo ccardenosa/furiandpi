@@ -23,7 +23,11 @@ public:
 
     ~Conduit()
     {
-        auto delete_conduit = [](auto&& conduit_ptr) { delete conduit_ptr; };
+        auto delete_conduit = [ & ](auto&& conduit_ptr)
+        {
+            std::cout << "Conduit Destructor -> [" << this << "] type_ptr -> ["<< conduit_ptr << "] " << __func__ << ":" << __LINE__ << std::endl;
+            delete conduit_ptr;
+        };
         dispach(conduit_, delete_conduit);
     }
 

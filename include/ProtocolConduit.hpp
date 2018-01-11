@@ -18,18 +18,24 @@ public:
 
     explicit Protocol(auto&& p)
     {
-        using p_type = std::decay_t<decltype(p)>;
-        if constexpr ( std::is_same_v<p_type, Protocol> ) {
-            protocol_ = p.protocol_;
-        } else {
+        using T = std::decay_t<decltype(p)>;
+        if constexpr ( ! std::is_same_v<T, Protocol> )
             protocol_ = new std::decay_t<decltype(p)>( p );
-        }
     }
     ~Protocol()
     {
         auto delete_protocol = [](auto&& protocol_ptr) { delete protocol_ptr; };
         dispach(protocol_, delete_protocol);
     }
+
+    Protocol(const Protocol& rhs)        = delete;
+    Protocol& operator=(const Protocol&) = delete;
+    Protocol& operator=(Protocol&&)      = delete;
+    Protocol(Protocol&& rhs)             = default;
+
+private:
+
+    friend Conduit;
 
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&& b) { conduit_to_side_b_ = &b; }

@@ -9,7 +9,7 @@ int main(int argc, char* argv[])
 {
     using namespace furian_dpi::conduits;
 
-    Conduit a1{ Adapter{} }, a2{ Adapter{} };
+    Conduit a1{ Adapter{ NetworkAdapter{} } }, a2{ Adapter{ ApplicationAdapter{} } };
     Conduit p1{ Protocol{ IPProtocol{} } };
     Conduit m1{ Mux{} }, m2{ Mux{} };
     Conduit f{ Factory{} };
@@ -32,6 +32,6 @@ int main(int argc, char* argv[])
 
     Message msg;
     a1.accept( msg );
-    
+
     return 0;
 }

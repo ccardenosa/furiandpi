@@ -7,9 +7,16 @@ namespace furian_dpi::conduits {
 
 class Conduit;
 
-struct ConcreteFactory
+class ConcreteFactory
 {
-     std::pair<Conduit*, Conduit*> clone();
+public:
+
+    std::pair<Conduit*, Conduit*> clone();
+    //std::pair<Conduit*, Conduit*> clone() { return create(); }
+
+protected:
+
+    //virtual std::pair<Conduit*, Conduit*> create() = 0;
 };
 
 }
