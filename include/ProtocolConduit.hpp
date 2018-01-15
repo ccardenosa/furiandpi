@@ -16,12 +16,26 @@ class Protocol
 {
 public:
 
-    explicit Protocol(auto&& p)
+    template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Protocol> > >
+    explicit Protocol(T&& p) 
+        : conduit_to_side_a_{ nullptr }
+        , conduit_to_side_b_{ nullptr }
+        , protocol_{ new std::decay_t<T>{ std::move( p ) } }
+    {}
+
+    Protocol(Protocol&& rhs)
+        : conduit_to_side_a_{ std::move( rhs.conduit_to_side_a_ ) }
+        , conduit_to_side_b_{ std::move( rhs.conduit_to_side_b_ ) }
+        , protocol_{ std::move( rhs.protocol_ ) }
     {
-        using T = std::decay_t<decltype(p)>;
-        if constexpr ( ! std::is_same_v<T, Protocol> )
-            protocol_ = new std::decay_t<decltype(p)>( p );
+        rhs.conduit_to_side_a_ = rhs.conduit_to_side_b_ = nullptr;
+        auto move_protocol = [ &rhs ](auto&& protocol_ptr)
+        {
+            rhs.protocol_ = static_cast<std::decay_t<decltype(protocol_ptr)>>( nullptr );
+        };
+        dispach(rhs.protocol_, move_protocol);
     }
+
     ~Protocol()
     {
         auto delete_protocol = [](auto&& protocol_ptr) { delete protocol_ptr; };
@@ -31,7 +45,6 @@ public:
     Protocol(const Protocol& rhs)        = delete;
     Protocol& operator=(const Protocol&) = delete;
     Protocol& operator=(Protocol&&)      = delete;
-    Protocol(Protocol&& rhs)             = default;
 
 private:
 
@@ -55,10 +68,16 @@ private:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "Protocol.-  [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
-        auto accept = [ &msg ](auto&& protocol_ptr) { protocol_ptr->accept( msg ); };
+        NextSide next;
+        auto accept = [ &msg, &next ](auto&& protocol_ptr) { next = protocol_ptr->accept( msg ); };
         dispach(protocol_, accept);
 
-        return conduit_to_side_b_;
+        switch( next )
+        {
+            case NextSide::a: return conduit_to_side_a_;
+            case NextSide::b: return conduit_to_side_b_;
+            default:          return static_cast<Conduit*>( nullptr );
+        }
     }
 
 private:
@@ -68,8 +87,8 @@ private:
         std::visit([ &f ](auto&& protocol_ptr) { f( protocol_ptr ); }, v);
     }
 
-    Conduit* conduit_to_side_a_ = nullptr;
-    Conduit* conduit_to_side_b_ = nullptr;
+    Conduit* conduit_to_side_a_;
+    Conduit* conduit_to_side_b_;
     protocol_type protocol_;
 };
 

@@ -12,6 +12,8 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "UDPProtocol.-  [" << this << "] " << __func__ << std::endl;
+        msg.append( "UDPProtocol" );
+        return msg.isUpLink() ? NextSide::b : NextSide::a;
     }
 
 private:

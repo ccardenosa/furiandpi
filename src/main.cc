@@ -11,8 +11,8 @@ int main(int argc, char* argv[])
 
     Conduit a1{ Adapter{ NetworkAdapter{} } }, a2{ Adapter{ ApplicationAdapter{} } };
     Conduit p1{ Protocol{ IPProtocol{} } };
-    Conduit m1{ Mux{} }, m2{ Mux{} };
-    Conduit f{ Factory{} };
+    Conduit m1{ Mux{ ConnectionsMux{} } }, m2{ Mux{ ConnectionsMux{} } };
+    Conduit f{ Factory{ TCPConnectionFactory{} } };
 
     a1.setSideA( p1 );
 
@@ -28,10 +28,14 @@ int main(int argc, char* argv[])
     m2.setSideA( a2 );
     m2.setSideB( f );
 
-    //a2.setSideA( m2 );
+    a2.setSideA( m2 );
 
-    Message msg;
+    Message msg{"Hello word!!!", true};
+    std::cout << " --------------------------------\n";
     a1.accept( msg );
+    std::cout << " --------------------------------\n";
+    msg();
+    std::cout << " --------------------------------\n";
 
     return 0;
 }

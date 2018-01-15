@@ -16,21 +16,38 @@ class Adapter
 {
 public:
 
-    explicit Adapter(auto&& a)
+    template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Adapter> > >
+    Adapter(T&& a)
+        : conduit_to_side_a_{ nullptr }
+#if 0
+        , adapter_{ new std::decay_t<T>{ std::move( a ) } } {}
+#else
     {
-        using T = std::decay_t<decltype(a)>;
-        if constexpr ( ! std::is_same_v<T, Adapter> ) {
-            auto a_ptr = new std::decay_t<decltype(a)>( a );
-            adapter_ = a_ptr;
-            std::cout << "Adapter.- Cto -> [" << a_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << "] " << __func__ << std::endl;
-        }
+        auto a_ptr = new std::decay_t<T>{ std::move( a ) };
+        adapter_ = a_ptr;
+        std::cout << "Adapter.- Ctor -> [" << this << "] adapter_ptr -> [" << a_ptr << "] " << __func__ << std::endl;
+    }
+#endif
+
+    Adapter(Adapter&& rhs)
+        : conduit_to_side_a_{ std::move( rhs.conduit_to_side_a_ ) }
+        , adapter_{ std::move( rhs.adapter_ ) }
+    {
+        rhs.conduit_to_side_a_ = nullptr;
+        //auto move_adapter = [ & ](auto&& adapter_ptr)
+        auto move_adapter = [ &rhs ](auto&& adapter_ptr)
+        {
+            //std::cout << "Adapter.- Move -> [" << this << "] adapter_ptr -> [" << adapter_ptr << "] to [ 0 ]" << __func__ << std::endl;
+            rhs.adapter_ = static_cast<std::decay_t<decltype(adapter_ptr)>>( nullptr );
+        };
+        dispach(rhs.adapter_, move_adapter);
     }
 
     ~Adapter()
     {
         auto delete_adapter = [ & ](auto&& adapter_ptr)
         {
-            std::cout << "Adapter.- Delete -> [" << adapter_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << "] " << __func__ << std::endl;
+            //std::cout << "Adapter.- Dtor -> [" << this << "] adapter_ptr -> [" << adapter_ptr << "] " << __func__ << std::endl;
             delete adapter_ptr;
         };
         dispach(adapter_, delete_adapter);
@@ -39,7 +56,6 @@ public:
     Adapter(const Adapter& rhs)        = delete;
     Adapter& operator=(const Adapter&) = delete;
     Adapter& operator=(Adapter&&)      = delete;
-    Adapter(Adapter&& rhs)             = default;
 
 private:
 
@@ -58,7 +74,10 @@ private:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "Adapter.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << "] " << __func__ << std::endl;
-        return conduit_to_side_a_;
+        NextSide next;
+        auto accept = [ &msg, &next ](auto&& adapter_ptr) { next = adapter_ptr->accept( msg ); };
+        dispach(adapter_, accept);
+        return next == NextSide::a ? conduit_to_side_a_ : nullptr;
     }
 
     constexpr void dispach(adapter_type v, auto&& f)
@@ -66,7 +85,7 @@ private:
         std::visit([ &f ](auto&& adapter_ptr) { f( adapter_ptr ); }, v);
     }
 
-    Conduit* conduit_to_side_a_ = nullptr;
+    Conduit* conduit_to_side_a_;
     adapter_type adapter_;
 };
 

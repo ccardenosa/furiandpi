@@ -12,6 +12,8 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "HTTPProtocol.-  [" << this << "] " << __func__ << std::endl;
+        msg.append( "HTTPProtocol" );
+        return msg.isUpLink() ? NextSide::b : NextSide::a;
     }
 
 private:

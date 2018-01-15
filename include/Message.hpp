@@ -3,6 +3,7 @@
 
 #include <iostream>
 #include <cstdint>
+#include <string>
 
 namespace furian_dpi::conduits {
 
@@ -11,17 +12,27 @@ class Message
 
 public:
 
+    Message(const std::string& msg, bool uplink)
+        : msg_{ msg }
+        , uplink_{ uplink }
+    {}
+
     void operator()() const
     {
-        std::cout << "Message received!!!\n";
+        std::cout << (uplink_ ? "Uplink message: " : "Downlink message: " ) << msg_ << std::endl;
     }
-    
-    bool isFromA2B() const { return fromA2B_ < 2; }
-    void setFromB2A() { fromA2B_++; }
+
+    constexpr bool isUpLink() const noexcept { return uplink_; }
+
+    void append(const std::string& s)
+    {
+        msg_ += "\n\t" + s;
+    }
 
 private:
 
-    int fromA2B_ = 0;
+    std::string msg_;
+    bool uplink_;
 };
 
 }

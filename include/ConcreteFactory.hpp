@@ -11,7 +11,7 @@ class ConcreteFactory
 {
 public:
 
-    std::pair<Conduit*, Conduit*> clone();
+    //std::pair<Conduit*, Conduit*> clone();
     //std::pair<Conduit*, Conduit*> clone() { return create(); }
 
 protected:

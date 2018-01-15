@@ -12,6 +12,8 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "NetworkAdapter.-  [" << this << "] " << __func__ << std::endl;
+        msg.append( "NetworkAdapter" );
+        return msg.isUpLink() ? NextSide::a : NextSide::done;
     }
 
 private:

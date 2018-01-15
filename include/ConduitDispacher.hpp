@@ -8,16 +8,26 @@ namespace furian_dpi::conduits {
 
 template<typename T> class PrintType;
 
+enum class NextSide { done, a, b };
+
 class Conduit
 {
 public:
 
-    explicit Conduit(auto&& c) //: conduit_{ new std::decay_t<decltype(c)>{ c } } {}
-#if 10
+    Conduit(const Conduit&)            = delete;
+    Conduit& operator=(const Conduit&) = delete;
+    Conduit(Conduit&&)                 = delete;
+    Conduit& operator=(Conduit&&)      = delete;
+
+    template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Conduit> > >
+    explicit Conduit(T&& c) 
+#if 0
+        : conduit_{ new std::decay_t<T>{ std::move( c ) } } {}
+#else
     {
-        auto p = new std::decay_t<decltype(c)>{ c };
+        auto p = new std::decay_t<T>{ std::move( c ) };
+        std::cout << "Conduit Cto.- [" << this << "] variant_ptr -> ["<< p << "] " << __func__ << ":" << __LINE__ << std::endl;
         conduit_ = p;
-        std::cout << "Conduit Cto.- [" << this << "] type_ptr -> ["<< p << "] " << __func__ << ":" << __LINE__ << std::endl;
     }
 #endif
 
@@ -25,7 +35,7 @@ public:
     {
         auto delete_conduit = [ & ](auto&& conduit_ptr)
         {
-            std::cout << "Conduit Destructor -> [" << this << "] type_ptr -> ["<< conduit_ptr << "] " << __func__ << ":" << __LINE__ << std::endl;
+            std::cout << "Conduit Dtor -> [" << this << "] variant_ptr -> ["<< conduit_ptr << "] " << __func__ << ":" << __LINE__ << std::endl;
             delete conduit_ptr;
         };
         dispach(conduit_, delete_conduit);
@@ -42,22 +52,20 @@ public:
         dispach(conduit_, set_b);
     }
 
-    constexpr void install_a(auto&& a)
+    constexpr Conduit* install_a(auto&& a)
     {
         Conduit* next = nullptr;
         auto install = [ a, &next ](auto&& conduit_ptr) { next = conduit_ptr->install_a( a ); };
         dispach(conduit_, install);
-
-        //if( next ) next->install_b( a );
+        return next;
     }
 
-    constexpr void install_b(auto&& b)
+    constexpr Conduit* install_b(auto&& b)
     {
         Conduit* next = nullptr;
         auto install = [ b, &next ](auto&& conduit_ptr) { next = conduit_ptr->install_b( b ); };
         dispach(conduit_, install);
-
-        //if( next ) next->install_a( b );
+        return next;
     }
 
     constexpr void accept(auto&& msg)

@@ -12,6 +12,8 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "TCPProtocol.-  [" << this << "] " << __func__ << std::endl;
+        msg.append( "TCPProtocol" );
+        return msg.isUpLink() ? NextSide::b : NextSide::a;
     }
 
 private:

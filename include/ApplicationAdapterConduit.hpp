@@ -12,6 +12,8 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "ApplicationAdapter.-  [" << this << "] " << __func__ << std::endl;
+        msg.append( "ApplicationAdapter" );
+        return ! msg.isUpLink() ? NextSide::a : NextSide::done;
     }
 
 private:
