@@ -2,7 +2,7 @@
 
 namespace furian_dpi::conduits {
 
-void UDPConnectionFactory::create(Conduit* a, Conduit* b)
+Conduit* UDPConnectionFactory::create(const Command& cmd, Conduit* a, Conduit* b)
 {
 #if 0
     auto [conduit_to_side_a, conduit_to_side_b] = fact_->clone();

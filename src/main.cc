@@ -30,11 +30,16 @@ int main(int argc, char* argv[])
 
     a2.setSideA( m2 );
 
-    Message msg{"Hello word!!!", true};
+    Message greeting{"Hello word!!!", true};
     std::cout << " --------------------------------\n";
-    a1.accept( msg );
+    a1.accept( greeting );
     std::cout << " --------------------------------\n";
-    msg();
+    greeting();
+    Message response{"Hi There!!!", false};
+    std::cout << " --------------------------------\n";
+    a2.accept( response );
+    std::cout << " --------------------------------\n";
+    response();
     std::cout << " --------------------------------\n";
 
     return 0;

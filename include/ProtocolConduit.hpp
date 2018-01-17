@@ -53,19 +53,7 @@ private:
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&& b) { conduit_to_side_b_ = &b; }
 
-    constexpr auto install_a(Conduit* a)
-    {
-        setSideA( *a );
-        return nullptr;
-    }
-
-    constexpr auto install_b(Conduit* b)
-    {
-        setSideB( *b );
-        return nullptr;
-    }
-
-    constexpr auto accept(auto&& msg)
+    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
     {
         std::cout << "Protocol.-  [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
         NextSide next;
@@ -78,6 +66,11 @@ private:
             case NextSide::b: return conduit_to_side_b_;
             default:          return static_cast<Conduit*>( nullptr );
         }
+    }
+
+    constexpr auto apply(auto&& cmd)
+    {
+        return nullptr;
     }
 
 private:

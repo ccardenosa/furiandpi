@@ -64,20 +64,18 @@ private:
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&&  ) {}
 
-    constexpr auto install_a(Conduit* a)
-    {
-        setSideA( *a );
-        return nullptr;
-    }
-    constexpr auto install_b(Conduit*  ) { return nullptr; }
-
-    constexpr auto accept(auto&& msg)
+    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
     {
         std::cout << "Adapter.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << "] " << __func__ << std::endl;
         NextSide next;
         auto accept = [ &msg, &next ](auto&& adapter_ptr) { next = adapter_ptr->accept( msg ); };
         dispach(adapter_, accept);
         return next == NextSide::a ? conduit_to_side_a_ : nullptr;
+    }
+
+    constexpr auto apply(auto&& cmd)
+    {
+        return nullptr;
     }
 
     constexpr void dispach(adapter_type v, auto&& f)

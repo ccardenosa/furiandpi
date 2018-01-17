@@ -62,19 +62,15 @@ private:
 
     constexpr void setSideA(auto&& a)  { conduit_to_side_a_  = &a; }
     constexpr void setSideB(auto&& b0) { conduit_to_side_b0_ = &b0; }
-
-    constexpr auto install_a(Conduit*  ) { return nullptr; }
-    auto install_b(Conduit* b)
+    constexpr auto insertInSideB(auto&& key, auto&& b)
     {
-        std::cout << "Mux.- this -> [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] " << __func__ << std::endl;
-
-        Conduit* installed_conduit;
-        auto insert = [ & ](auto&& mux_ptr) { installed_conduit = mux_ptr->insert(b); };
+        Conduit* next;
+        auto insert = [ & ](auto&& mux_ptr) { next = mux_ptr->insert(key, b); };
         dispach(mux_, insert);
-        return installed_conduit;
+        return next;
     }
 
-    constexpr auto accept(auto&& msg)
+    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
     {
         NextSide next;
         auto accept = [ &msg, &next ](auto&& mux_ptr) { next = mux_ptr->accept( msg ); };
@@ -83,15 +79,27 @@ private:
 
         Conduit* next_conduit;
         bool found;
-        auto find = [ &next_conduit, &found ](auto&& mux_ptr) { auto [next_conduit, found] = mux_ptr->find(); };
+        auto find = [ &next_conduit, &found ](auto&& mux_ptr)
+        {
+            auto [nx, f] = mux_ptr->find();
+            next_conduit = nx; found = f;
+        };
         dispach(mux_, find);
         if( found ) {
             std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << next_conduit << "] FOUND " << __func__ << std::endl;
             return next_conduit;
         } else {
-            std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] NO FOUND" << __func__ << std::endl;
-            return conduit_to_side_b0_;
+            std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] NO FOUND " << __func__ << std::endl;
+            Command cmd;
+            auto create = [ & ](auto&& mux_ptr) { cmd = mux_ptr->create(ctx_conduit, msg); };
+            dispach(mux_, create);
+            return conduit_to_side_b0_->apply( cmd );
         }
+    }
+
+    constexpr auto apply(auto&& cmd)
+    {
+        return nullptr;
     }
 
     constexpr void dispach(mux_type v, auto&& f)

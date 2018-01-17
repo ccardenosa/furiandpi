@@ -20,7 +20,7 @@ public:
     Conduit& operator=(Conduit&&)      = delete;
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Conduit> > >
-    explicit Conduit(T&& c) 
+    explicit Conduit(T&& c)
 #if 0
         : conduit_{ new std::decay_t<T>{ std::move( c ) } } {}
 #else
@@ -52,36 +52,29 @@ public:
         dispach(conduit_, set_b);
     }
 
-    constexpr Conduit* install_a(auto&& a)
+    constexpr bool insertInSideB(auto&& key, auto&& b)
     {
-        Conduit* next = nullptr;
-        auto install = [ a, &next ](auto&& conduit_ptr) { next = conduit_ptr->install_a( a ); };
-        dispach(conduit_, install);
-        return next;
-    }
-
-    constexpr Conduit* install_b(auto&& b)
-    {
-        Conduit* next = nullptr;
-        auto install = [ b, &next ](auto&& conduit_ptr) { next = conduit_ptr->install_b( b ); };
-        dispach(conduit_, install);
+        Conduit* next;
+        auto insert_b = [ & ](auto&& conduit_ptr) { next = conduit_ptr->insertInSideB(key, b); };
+        insert(conduit_, insert_b);
         return next;
     }
 
     constexpr void accept(auto&& msg)
     {
-        Conduit* next = nullptr;
-        auto accept = [ &msg, &next ](auto&& conduit_ptr) { 
-            //std::cout << "Conduit 2.- [" << conduit_ptr << "] " << __func__ << ":" << __LINE__ << std::endl;
-            next = conduit_ptr->accept( msg ); 
-            //std::cout << "Conduit 3.- [" << next << "] " << __func__ << ":" << __LINE__ << std::endl;
-        };
-
-        //std::cout << "Conduit 1.- [" << next << "] " << __func__ << ":" << __LINE__ << std::endl;
+        Conduit* next;
+        auto accept = [ & ](auto&& conduit_ptr) { next = conduit_ptr->accept(msg, this); };
         dispach(conduit_, accept);
-        //std::cout << "Conduit 4.- [" << next << "] " << __func__ << ":" << __LINE__ << std::endl;
-    
         if( next ) next->accept( msg );
+    }
+
+    constexpr Conduit* apply(auto&& cmd)
+    {
+        Conduit* next;
+        auto apply = [ & ](auto&& conduit_ptr) { next = conduit_ptr->apply( cmd ); };
+        dispach(conduit_, apply);
+        if( next ) next->apply( cmd );
+        return next;
     }
 
 private:
@@ -89,6 +82,14 @@ private:
     constexpr void dispach(conduit_type v, auto&& f)
     {
         std::visit([ &f ](auto&& conduit_ptr) { f( conduit_ptr ); }, v);
+    }
+
+    constexpr void insert(conduit_type v, auto&& f)
+    {
+        std::visit([ &f ](auto&& conduit_ptr) {
+            using T = std::decay_t<decltype(conduit_ptr)>;
+            if constexpr ( std::is_same_v<T, Mux*> ) f( conduit_ptr );
+        }, v);
     }
 
     conduit_type conduit_;

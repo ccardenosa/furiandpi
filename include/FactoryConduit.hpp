@@ -60,23 +60,21 @@ private:
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&& b) { conduit_to_side_b_ = &b; }
 
-    constexpr auto install_a(Conduit*) { return nullptr; }
-    constexpr auto install_b(Conduit*) { return nullptr; }
-
-    constexpr auto accept(auto&& msg)
+    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
     {
-        std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
-        auto accept = [ &msg ](auto&& factory_ptr) { factory_ptr->accept( msg ); };
-        dispach(factory_, accept);
+        //std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
+        //auto accept = [ &msg ](auto&& factory_ptr) { factory_ptr->accept( msg ); };
+        //dispach(factory_, accept);
 
-        auto create = [ & ](auto&& factory_ptr) { factory_ptr->create(this->conduit_to_side_a_, this->conduit_to_side_b_); };
+        return nullptr;
+    }
+
+    constexpr auto apply(auto&& cmd)
+    {
+        Conduit* next;
+        auto create = [ & ](auto&& factory_ptr) { next = factory_ptr->create(cmd, this->conduit_to_side_a_, this->conduit_to_side_b_); };
         dispach(factory_, create);
-
-        Conduit* next_conduit;
-        auto next = [ &next_conduit ](auto&& factory_ptr) { next_conduit = factory_ptr->nextConduit(); };
-        dispach(factory_, next);
-
-        return next_conduit;
+        return next;
     }
 
 private:

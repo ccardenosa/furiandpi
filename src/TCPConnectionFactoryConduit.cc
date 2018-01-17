@@ -1,9 +1,10 @@
 #include "TCPConnectionFactoryConduit.hpp"
 #include "ConduitTypes.hpp"
+#include "Message.hpp"
 
 namespace furian_dpi::conduits {
 
-void TCPConnectionFactory::create(Conduit* a, Conduit* b)
+Conduit* TCPConnectionFactory::create(const Command& cmd, Conduit* a, Conduit* b)
 {
     static Conduit p2{ Protocol{ TCPProtocol{} } }, p3{ Protocol{ HTTPProtocol{} } };
 
@@ -13,10 +14,15 @@ void TCPConnectionFactory::create(Conduit* a, Conduit* b)
     p3.setSideA( p2 );
     p3.setSideB( *b );
 
-    if( is_next_side_a_ )
-        next_conduit_ = a->install_b( &p2 ) && b->install_b( &p3 ) ? &p2 : nullptr;
+    auto [ mux_ptr, mux_conduit_ptr, msg_ptr ] =  cmd.getCmd<const ConnectionsMux*, Conduit*, Message*>();
+
+    accept( *msg_ptr );
+
+    auto key = mux_ptr->getKey();
+    if( msg_ptr->isUpLink() )
+        return a->insertInSideB(key, &p2) && b->insertInSideB(key, &p3) ? &p2 : nullptr;
     else
-        next_conduit_ = a->install_b( &p2 ) && b->install_b( &p3 ) ? &p3 : nullptr;
+        return a->insertInSideB(key, &p2) && b->insertInSideB(key, &p3) ? &p3 : nullptr;
 }
 
 }

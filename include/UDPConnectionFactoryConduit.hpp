@@ -6,6 +6,7 @@
 namespace furian_dpi::conduits {
 
 class Conduit;
+class Command;
 
 class UDPConnectionFactory
 {
@@ -18,7 +19,7 @@ public:
         is_next_side_a_ = msg.isUpLink();
     }
 
-    void create(Conduit* a, Conduit* b);
+    Conduit* create(const Command& cmd, Conduit* a, Conduit* b);
 
     constexpr auto nextConduit() const { return next_conduit_; }
 

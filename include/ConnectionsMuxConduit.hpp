@@ -2,6 +2,8 @@
 #define __CONNECTIONS_MUX_CONDUIT__HPP__
 
 #include <unordered_map>
+#include <tuple>
+#include <type_traits>
 #include <iostream>
 
 namespace furian_dpi::conduits {
@@ -18,26 +20,37 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "ConnectionsMux.-  [" << this << "] " << __func__ << std::endl;
-        current_id_ = 10;
+        current_id_ = msg.getId();
 
         msg.append( "ConnectionsMux" );
-        return msg.isUpLink() ? NextSide::b : NextSide::a;
+        if( msg.isSecondMux() ) return NextSide::a;
+        msg.setSecondMux();
+        return NextSide::b;
     }
 
-    key_type getKey() const { return current_id_; }
+    key_type getKey() const noexcept { return current_id_; }
 
-    auto find()
+    auto find() const
     {
+        std::cout << "ConnectionsMux.- ["<< this <<"] Id => [" << current_id_ << "] " << __func__ << std::endl;
         auto it = mux_table_.find( current_id_ );
         bool found = it != mux_table_.cend();
+        std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") found("<< (found?"true":"false") <<") " <<  __func__ << std::endl;
         return std::pair{(found ? it->second : nullptr), found};
     }
 
-    auto insert(Conduit* c)
+    auto insert(auto&& key, Conduit* c)
     {
-        std::cout << "Mux.-  [" << current_id_ << ", " << c << "] " << __func__ << std::endl;
-        auto [it, inserted] = mux_table_.emplace(current_id_, c);
+        std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") " <<  __func__ << std::endl;
+        auto [it, inserted] = mux_table_.emplace(key, c);
+        std::cout << "ConnectionsMux.- ["<< this <<"]  [" << key << ", " << c << "] "<< (inserted?"inserted ":"NO inserted ") << __func__ << std::endl;
+        std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") " <<  __func__ << std::endl;
         return inserted ? it->second : nullptr;
+    }
+
+    auto create(Conduit* conduit_origin, auto&& msg) const
+    {
+        return Command{ std::tuple{this, conduit_origin, static_cast<std::decay_t<decltype(msg)>*>( &msg )} };
     }
 
 private:
