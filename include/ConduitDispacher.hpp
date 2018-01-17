@@ -58,7 +58,7 @@ public:
     {
         Conduit* next;
         auto insert_b = [ & ](auto&& conduit_ptr) { next = conduit_ptr->insertInSideB(key, b); };
-        dispatchFor<Mux*, Adapter*>(conduit_, insert_b);
+        dispatchFor<Mux*>(conduit_, insert_b);
         return next;
     }
 
