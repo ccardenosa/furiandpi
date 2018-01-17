@@ -2,6 +2,7 @@
 #define __FACTORY_CONDUIT__HPP__
 
 #include "FactoryConduitTypes.hpp"
+#include "ConduitVisitors.hpp"
 
 #include <iostream>
 
@@ -36,7 +37,7 @@ public:
         {
             rhs.factory_ = static_cast<std::decay_t<decltype(factory_ptr)>>( nullptr );
         };
-        dispach(rhs.factory_, move_factory);
+        dispatch(rhs.factory_, move_factory);
     }
 
     ~Factory()
@@ -46,7 +47,7 @@ public:
             std::cout << "Factory.- Delete -> [" << factory_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
             delete factory_ptr;
         };
-        dispach(factory_, delete_factory);
+        dispatch(factory_, delete_factory);
     }
 
     Factory(const Factory& rhs)        = delete;
@@ -64,7 +65,7 @@ private:
     {
         //std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
         //auto accept = [ &msg ](auto&& factory_ptr) { factory_ptr->accept( msg ); };
-        //dispach(factory_, accept);
+        //dispatch(factory_, accept);
 
         return nullptr;
     }
@@ -73,15 +74,8 @@ private:
     {
         Conduit* next;
         auto create = [ & ](auto&& factory_ptr) { next = factory_ptr->create(cmd, this->conduit_to_side_a_, this->conduit_to_side_b_); };
-        dispach(factory_, create);
+        dispatch(factory_, create);
         return next;
-    }
-
-private:
-
-    constexpr void dispach(factory_type v, auto&& f)
-    {
-        std::visit([ &f ](auto&& factory_ptr) { f( factory_ptr ); }, v);
     }
 
     Conduit* conduit_to_side_a_ = nullptr;

@@ -2,6 +2,7 @@
 #define __MUX_CONDUIT__HPP__
 
 #include "MuxConduitTypes.hpp"
+#include "ConduitVisitors.hpp"
 
 #include <iostream>
 #include <type_traits>
@@ -39,7 +40,7 @@ public:
         {
             rhs.mux_ = static_cast<std::decay_t<decltype(mux_ptr)>>( nullptr );
         };
-        dispach(rhs.mux_, move_mux);
+        dispatch(rhs.mux_, move_mux);
     }
 
     ~Mux()
@@ -49,7 +50,7 @@ public:
             std::cout << "Mux.- Delete -> [" << mux_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] " << __func__ << std::endl;
             delete mux_ptr;
         };
-        dispach(mux_, delete_mux);
+        dispatch(mux_, delete_mux);
     }
 
     Mux(const Mux& rhs)        = delete;
@@ -66,7 +67,7 @@ private:
     {
         Conduit* next;
         auto insert = [ & ](auto&& mux_ptr) { next = mux_ptr->insert(key, b); };
-        dispach(mux_, insert);
+        dispatch(mux_, insert);
         return next;
     }
 
@@ -74,7 +75,7 @@ private:
     {
         NextSide next;
         auto accept = [ &msg, &next ](auto&& mux_ptr) { next = mux_ptr->accept( msg ); };
-        dispach(mux_, accept);
+        dispatch(mux_, accept);
         if( next == NextSide::a ) return conduit_to_side_a_;
 
         Conduit* next_conduit;
@@ -84,7 +85,7 @@ private:
             auto [nx, f] = mux_ptr->find();
             next_conduit = nx; found = f;
         };
-        dispach(mux_, find);
+        dispatch(mux_, find);
         if( found ) {
             std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << next_conduit << "] FOUND " << __func__ << std::endl;
             return next_conduit;
@@ -92,7 +93,7 @@ private:
             std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] NO FOUND " << __func__ << std::endl;
             Command cmd;
             auto create = [ & ](auto&& mux_ptr) { cmd = mux_ptr->create(ctx_conduit, msg); };
-            dispach(mux_, create);
+            dispatch(mux_, create);
             return conduit_to_side_b0_->apply( cmd );
         }
     }
@@ -100,11 +101,6 @@ private:
     constexpr auto apply(auto&& cmd)
     {
         return nullptr;
-    }
-
-    constexpr void dispach(mux_type v, auto&& f)
-    {
-        std::visit([ &f ](auto&& mux_ptr) { f( mux_ptr ); }, v);
     }
 
     Conduit* conduit_to_side_a_;

@@ -1,6 +1,8 @@
 #ifndef __CONDUIT_DISPACHER__HPP__
 #define __CONDUIT_DISPACHER__HPP__
 
+#include "ConduitVisitors.hpp"
+
 #include <type_traits>
 #include <iostream>
 
@@ -38,25 +40,25 @@ public:
             std::cout << "Conduit Dtor -> [" << this << "] variant_ptr -> ["<< conduit_ptr << "] " << __func__ << ":" << __LINE__ << std::endl;
             delete conduit_ptr;
         };
-        dispach(conduit_, delete_conduit);
+        dispatch(conduit_, delete_conduit);
     }
 
     void setSideA(auto&& a)
     {
         auto set_a = [ &a ](auto&& conduit_ptr) { conduit_ptr->setSideA( a ); };
-        dispach(conduit_, set_a);
+        dispatch(conduit_, set_a);
     }
     void setSideB(auto&& b)
     {
         auto set_b = [ &b ](auto&& conduit_ptr) { conduit_ptr->setSideB( b ); };
-        dispach(conduit_, set_b);
+        dispatch(conduit_, set_b);
     }
 
     constexpr bool insertInSideB(auto&& key, auto&& b)
     {
         Conduit* next;
         auto insert_b = [ & ](auto&& conduit_ptr) { next = conduit_ptr->insertInSideB(key, b); };
-        insert(conduit_, insert_b);
+        dispatchFor<Mux*, Adapter*>(conduit_, insert_b);
         return next;
     }
 
@@ -64,7 +66,7 @@ public:
     {
         Conduit* next;
         auto accept = [ & ](auto&& conduit_ptr) { next = conduit_ptr->accept(msg, this); };
-        dispach(conduit_, accept);
+        dispatch(conduit_, accept);
         if( next ) next->accept( msg );
     }
 
@@ -72,25 +74,12 @@ public:
     {
         Conduit* next;
         auto apply = [ & ](auto&& conduit_ptr) { next = conduit_ptr->apply( cmd ); };
-        dispach(conduit_, apply);
+        dispatch(conduit_, apply);
         if( next ) next->apply( cmd );
         return next;
     }
 
 private:
-
-    constexpr void dispach(conduit_type v, auto&& f)
-    {
-        std::visit([ &f ](auto&& conduit_ptr) { f( conduit_ptr ); }, v);
-    }
-
-    constexpr void insert(conduit_type v, auto&& f)
-    {
-        std::visit([ &f ](auto&& conduit_ptr) {
-            using T = std::decay_t<decltype(conduit_ptr)>;
-            if constexpr ( std::is_same_v<T, Mux*> ) f( conduit_ptr );
-        }, v);
-    }
 
     conduit_type conduit_;
 };

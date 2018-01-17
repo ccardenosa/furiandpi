@@ -2,6 +2,7 @@
 #define __PROTOCOL_CONDUIT__HPP__
 
 #include "ProtocolConduitTypes.hpp"
+#include "ConduitVisitors.hpp"
 
 #include <iostream>
 #include <type_traits>
@@ -33,13 +34,13 @@ public:
         {
             rhs.protocol_ = static_cast<std::decay_t<decltype(protocol_ptr)>>( nullptr );
         };
-        dispach(rhs.protocol_, move_protocol);
+        dispatch(rhs.protocol_, move_protocol);
     }
 
     ~Protocol()
     {
         auto delete_protocol = [](auto&& protocol_ptr) { delete protocol_ptr; };
-        dispach(protocol_, delete_protocol);
+        dispatch(protocol_, delete_protocol);
     }
 
     Protocol(const Protocol& rhs)        = delete;
@@ -58,7 +59,7 @@ private:
         std::cout << "Protocol.-  [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
         NextSide next;
         auto accept = [ &msg, &next ](auto&& protocol_ptr) { next = protocol_ptr->accept( msg ); };
-        dispach(protocol_, accept);
+        dispatch(protocol_, accept);
 
         switch( next )
         {
@@ -71,13 +72,6 @@ private:
     constexpr auto apply(auto&& cmd)
     {
         return nullptr;
-    }
-
-private:
-
-    constexpr void dispach(protocol_type v, auto&& f)
-    {
-        std::visit([ &f ](auto&& protocol_ptr) { f( protocol_ptr ); }, v);
     }
 
     Conduit* conduit_to_side_a_;
