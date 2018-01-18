@@ -21,7 +21,7 @@ public:
     {}
 #else
     {
-        auto m_ptr = new std::decay_t<T>{ f };
+        auto m_ptr = new std::decay_t<T>{ std::move( f ) };
         factory_ = m_ptr;
         std::cout << "Factory.- Cto -> [" << m_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
     }
@@ -78,8 +78,8 @@ private:
         return next;
     }
 
-    Conduit* conduit_to_side_a_ = nullptr;
-    Conduit* conduit_to_side_b_ = nullptr;
+    Conduit* conduit_to_side_a_;
+    Conduit* conduit_to_side_b_;
     factory_type factory_;
 };
 
