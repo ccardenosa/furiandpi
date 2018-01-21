@@ -12,6 +12,16 @@ constexpr void dispatch(V v, auto&& f)
     std::visit([ &f ](auto&& conduit_ptr) { f( conduit_ptr ); }, v);
 }
 
+template<typename V, typename M>
+constexpr void doubleDispatch(V v, M m, auto&& f)
+{
+    std::visit([ & ](auto&& conduit_ptr) {
+        std::visit([ & ](auto&& message_ptr) {
+            f( conduit_ptr, message_ptr );
+        }, m);
+    }, v);
+}
+
 template<typename... U, typename V>
 constexpr void dispatchFor(V v, auto&& f)
 {
