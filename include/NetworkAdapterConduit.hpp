@@ -3,7 +3,7 @@
 
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class NetworkAdapter
 {
@@ -13,7 +13,7 @@ public:
     {
         std::cout << "NetworkAdapter.-  [" << this << "] " << __func__ << std::endl;
         msg.append( "NetworkAdapter" );
-        return msg.isUpLink() ? NextSide::a : NextSide::done;
+        return msg.isUpLink() ? conduits::NextSide::a : conduits::NextSide::done;
     }
 
 private:

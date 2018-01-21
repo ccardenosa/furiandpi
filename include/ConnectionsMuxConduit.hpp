@@ -6,16 +6,16 @@
 #include <type_traits>
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
-class Conduit;
+namespace conduits { class Conduit; }
 
 class ConnectionsMux
 {
 public:
 
     using key_type   = int;
-    using value_type = Conduit*;
+    using value_type = conduits::Conduit*;
 
     constexpr auto accept(auto&& msg)
     {
@@ -23,9 +23,9 @@ public:
         current_id_ = msg.getId();
 
         msg.append( "ConnectionsMux" );
-        if( msg.isSecondMux() ) return NextSide::a;
+        if( msg.isSecondMux() ) return conduits::NextSide::a;
         msg.setSecondMux();
-        return NextSide::b;
+        return conduits::NextSide::b;
     }
 
     key_type getKey() const noexcept { return current_id_; }
@@ -39,7 +39,7 @@ public:
         return std::pair{(found ? it->second : nullptr), found};
     }
 
-    auto insert(auto&& key, Conduit* c)
+    auto insert(auto&& key, conduits::Conduit* c)
     {
         std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") " <<  __func__ << std::endl;
         auto [it, inserted] = mux_table_.emplace(key, c);
@@ -48,15 +48,15 @@ public:
         return inserted ? it->second : nullptr;
     }
 
-    auto create(Conduit* conduit_origin, auto&& msg) const
+    auto create(conduits::Conduit* conduit_origin, auto&& msg) const
     {
-        return Command{ std::tuple{this, conduit_origin, static_cast<std::decay_t<decltype(msg)>*>( &msg )} };
+        //return Command{ std::tuple{this, conduit_origin, static_cast<std::decay_t<decltype(msg)>*>( &msg )} };
     }
 
 private:
 
     key_type current_id_ = 0;
-    using mux_table_type = std::unordered_map<key_type, Conduit*>;
+    using mux_table_type = std::unordered_map<key_type, conduits::Conduit*>;
     mux_table_type mux_table_;
 };
 

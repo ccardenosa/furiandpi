@@ -3,7 +3,7 @@
 
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class TCPProtocol
 {
@@ -13,7 +13,7 @@ public:
     {
         std::cout << "TCPProtocol.-  [" << this << "] " << __func__ << std::endl;
         msg.append( "TCPProtocol" );
-        return msg.isUpLink() ? NextSide::b : NextSide::a;
+        return msg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
     }
 
 private:

@@ -3,12 +3,16 @@
 
 #include <variant>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class TCPConnectionFactory;
 class UDPConnectionFactory;
 
+namespace conduits {
+
 using factory_type = std::variant<TCPConnectionFactory*, UDPConnectionFactory*>;
+
+}
 
 }
 

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class Message
 {

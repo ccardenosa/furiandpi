@@ -3,14 +3,18 @@
 
 #include <variant>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class IPProtocol;
 class UDPProtocol;
 class TCPProtocol;
 class HTTPProtocol;
 
+namespace conduits {
+
 using protocol_type = std::variant<IPProtocol*, UDPProtocol*, TCPProtocol*, HTTPProtocol*>;
+
+}
 
 }
 

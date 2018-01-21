@@ -91,16 +91,11 @@ private:
             return next_conduit;
         } else {
             std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] NO FOUND " << __func__ << std::endl;
-            Command cmd;
-            auto create = [ & ](auto&& mux_ptr) { cmd = mux_ptr->create(ctx_conduit, msg); };
-            dispatch(mux_, create);
-            return conduit_to_side_b0_->apply( cmd );
+            //Command cmd;
+            //auto create = [ & ](auto&& mux_ptr) { cmd = mux_ptr->create(ctx_conduit, msg); };
+            //dispatch(mux_, create);
+            return conduit_to_side_b0_;//->apply( cmd );
         }
-    }
-
-    constexpr auto apply(auto&& cmd)
-    {
-        return nullptr;
     }
 
     Conduit* conduit_to_side_a_;

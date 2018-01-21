@@ -1,8 +1,8 @@
 #include "UDPConnectionFactoryConduit.hpp"
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
-Conduit* UDPConnectionFactory::create(const Command& cmd, Conduit* a, Conduit* b)
+conduits::Conduit* UDPConnectionFactory::create(conduits::Conduit* a, conduits::Conduit* b)
 {
 #if 0
     auto [conduit_to_side_a, conduit_to_side_b] = fact_->clone();
@@ -12,8 +12,9 @@ Conduit* UDPConnectionFactory::create(const Command& cmd, Conduit* a, Conduit* b
 
     conduit_to_side_a->install_a( conduit_to_side_a_ );
     conduit_to_side_b->install_b( conduit_to_side_b_ );
+#else
+    return nullptr;
 #endif
-    next_conduit_ = a;
 }
 
 }

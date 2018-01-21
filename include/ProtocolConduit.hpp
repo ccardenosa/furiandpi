@@ -69,11 +69,6 @@ private:
         }
     }
 
-    constexpr auto apply(auto&& cmd)
-    {
-        return nullptr;
-    }
-
     Conduit* conduit_to_side_a_;
     Conduit* conduit_to_side_b_;
     protocol_type protocol_;

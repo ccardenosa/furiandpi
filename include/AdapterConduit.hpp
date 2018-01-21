@@ -74,11 +74,6 @@ private:
         return next == NextSide::a ? conduit_to_side_a_ : nullptr;
     }
 
-    constexpr auto apply(auto&& cmd)
-    {
-        return nullptr;
-    }
-
     Conduit* conduit_to_side_a_;
     adapter_type adapter_;
 };

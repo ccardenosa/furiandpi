@@ -3,7 +3,7 @@
 
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class ApplicationAdapter
 {
@@ -13,7 +13,7 @@ public:
     {
         std::cout << "ApplicationAdapter.-  [" << this << "] " << __func__ << std::endl;
         msg.append( "ApplicationAdapter" );
-        return ! msg.isUpLink() ? NextSide::a : NextSide::done;
+        return ! msg.isUpLink() ? conduits::NextSide::a : conduits::NextSide::done;
     }
 
 private:

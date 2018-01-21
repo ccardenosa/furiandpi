@@ -3,12 +3,16 @@
 
 #include <variant>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class NetworkAdapter;
 class ApplicationAdapter;
 
+namespace conduits {
+
 using adapter_type = std::variant<NetworkAdapter*, ApplicationAdapter*>;
+
+}
 
 }
 

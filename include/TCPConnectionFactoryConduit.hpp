@@ -3,10 +3,9 @@
 
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
-class Conduit;
-class Command;
+namespace conduits { class Conduit; }
 
 class TCPConnectionFactory
 {
@@ -18,7 +17,7 @@ public:
         msg.append( "TCPConnectionFactory" );
     }
 
-    Conduit* create(const Command& cmd, Conduit* a, Conduit* b);
+    conduits::Conduit* create(conduits::Conduit* a, conduits::Conduit* b);
 };
 
 }

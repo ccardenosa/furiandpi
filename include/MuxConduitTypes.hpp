@@ -2,14 +2,16 @@
 #define __MUX_CONDUIT_TYPES__HPP__
 
 #include <variant>
-//#include <memory>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class ConnectionsMux;
 
+namespace conduits {
+
 using mux_type = std::variant<ConnectionsMux*>;
-//using mux_type = std::variant<std::unique_ptr<ConnectionsMux>>;
+
+}
 
 }
 

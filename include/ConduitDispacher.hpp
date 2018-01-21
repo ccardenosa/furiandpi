@@ -70,15 +70,6 @@ public:
         if( next ) next->accept( msg );
     }
 
-    constexpr Conduit* apply(auto&& cmd)
-    {
-        Conduit* next;
-        auto apply = [ & ](auto&& conduit_ptr) { next = conduit_ptr->apply( cmd ); };
-        dispatch(conduit_, apply);
-        if( next ) next->apply( cmd );
-        return next;
-    }
-
 private:
 
     conduit_type conduit_;

@@ -63,17 +63,12 @@ private:
 
     constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
     {
-        //std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
-        //auto accept = [ &msg ](auto&& factory_ptr) { factory_ptr->accept( msg ); };
-        //dispatch(factory_, accept);
+        std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
+        auto accept = [ &msg ](auto&& factory_ptr) { factory_ptr->accept( msg ); };
+        dispatch(factory_, accept);
 
-        return nullptr;
-    }
-
-    constexpr auto apply(auto&& cmd)
-    {
         Conduit* next;
-        auto create = [ & ](auto&& factory_ptr) { next = factory_ptr->create(cmd, this->conduit_to_side_a_, this->conduit_to_side_b_); };
+        auto create = [ & ](auto&& factory_ptr) { next = factory_ptr->create(this->conduit_to_side_a_, this->conduit_to_side_b_); };
         dispatch(factory_, create);
         return next;
     }

@@ -3,7 +3,7 @@
 
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace furian_dpi {
 
 class HTTPProtocol
 {
@@ -13,7 +13,7 @@ public:
     {
         std::cout << "HTTPProtocol.-  [" << this << "] " << __func__ << std::endl;
         msg.append( "HTTPProtocol" );
-        return msg.isUpLink() ? NextSide::b : NextSide::a;
+        return msg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
     }
 
 private:

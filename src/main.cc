@@ -7,6 +7,7 @@
 
 int main(int argc, char* argv[])
 {
+    using namespace furian_dpi;
     using namespace furian_dpi::conduits;
 
     Conduit a1{ Adapter{ NetworkAdapter{} } }, a2{ Adapter{ ApplicationAdapter{} } };
