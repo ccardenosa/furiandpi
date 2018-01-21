@@ -1,6 +1,9 @@
 #ifndef __CONNECTIONS_MUX_CONDUIT__HPP__
 #define __CONNECTIONS_MUX_CONDUIT__HPP__
 
+#include "Message.hpp"
+#include "SetupMessage.hpp"
+
 #include <unordered_map>
 #include <tuple>
 #include <type_traits>
@@ -20,11 +23,12 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "ConnectionsMux.-  [" << this << "] " << __func__ << std::endl;
-        current_id_ = msg.getId();
+        auto& emsg = msg.get();
+        current_id_ = emsg.getId();
 
-        msg.append( "ConnectionsMux" );
-        if( msg.isSecondMux() ) return conduits::NextSide::a;
-        msg.setSecondMux();
+        emsg.append( "ConnectionsMux" );
+        if( emsg.isSecondMux() ) return conduits::NextSide::a;
+        emsg.setSecondMux();
         return conduits::NextSide::b;
     }
 
@@ -50,6 +54,9 @@ public:
 
     auto create(conduits::Conduit* conduit_origin, auto&& msg) const
     {
+        std::cout << "ConnectionsMux.-  [" << this << "] " << __func__ << std::endl;
+        auto& emsg = msg.get();
+        return conduits::Setup<conduits::embedded_t<decltype(msg)>>{emsg, conduit_origin};
         //return Command{ std::tuple{this, conduit_origin, static_cast<std::decay_t<decltype(msg)>*>( &msg )} };
     }
 

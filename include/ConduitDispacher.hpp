@@ -64,8 +64,9 @@ public:
 
     constexpr void accept(auto&& msg)
     {
+        auto v_msg = message_type<embedded_t<decltype(msg)>>{ &msg };
         Conduit* next;
-        auto accept = [ & ](auto&& conduit_ptr) { next = conduit_ptr->accept(msg, this); };
+        auto accept = [ & ](auto&& conduit_ptr) { next = conduit_ptr->accept(v_msg, this); };
         dispatch(conduit_, accept);
         if( next ) next->accept( msg );
     }

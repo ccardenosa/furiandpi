@@ -1,6 +1,9 @@
 #ifndef __UDPCONNECTION_CONDUIT__HPP__
 #define __UDPCONNECTION_CONDUIT__HPP__
 
+#include "Message.hpp"
+#include "SetupMessage.hpp"
+
 #include <iostream>
 
 namespace furian_dpi {
@@ -11,13 +14,17 @@ class UDPConnectionFactory
 {
 public:
 
-    constexpr auto accept(auto&& msg)
+    constexpr conduits::Conduit* accept(auto&& msg, conduits::Conduit* a, conduits::Conduit* b)
     {
         std::cout << "UDPConnection.-  [" << this << "] " << __func__ << std::endl;
-        msg.append( "UDPConnectionFactory" );
+        using T = std::decay_t<decltype(msg)>;
+        if constexpr (std::is_same_v<T, conduits::Setup<Message>>) return create(msg, a, b);
+        return nullptr;
     }
 
-    conduits::Conduit* create(conduits::Conduit* a, conduits::Conduit* b);
+private:
+
+    conduits::Conduit* create(conduits::Setup<Message>& msg, conduits::Conduit* a, conduits::Conduit* b);
 };
 
 }

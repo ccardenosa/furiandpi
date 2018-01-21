@@ -33,12 +33,12 @@ int main(int argc, char* argv[])
 
     Message greeting{"Hello word!!!", true};
     std::cout << " --------------------------------\n";
-    a1.accept( greeting );
+    a1.accept( InformationChunk<Message>{ greeting } );
     std::cout << " --------------------------------\n";
     greeting();
     Message response{"Hi There!!!", false};
     std::cout << " --------------------------------\n";
-    a2.accept( response );
+    a2.accept( InformationChunk<Message>{ response } );
     std::cout << " --------------------------------\n";
     response();
     std::cout << " --------------------------------\n";

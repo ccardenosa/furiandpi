@@ -71,11 +71,11 @@ private:
         return next;
     }
 
-    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
+    constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
         NextSide next;
-        auto accept = [ &msg, &next ](auto&& mux_ptr) { next = mux_ptr->accept( msg ); };
-        dispatch(mux_, accept);
+        auto accept = [ & ](auto&& mux_ptr, auto&& msg_ptr) { next = mux_ptr->accept( *msg_ptr ); };
+        doubleDispatch(mux_, v_msg, accept);
         if( next == NextSide::a ) return conduit_to_side_a_;
 
         Conduit* next_conduit;
@@ -86,16 +86,18 @@ private:
             next_conduit = nx; found = f;
         };
         dispatch(mux_, find);
-        if( found ) {
-            std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << next_conduit << "] FOUND " << __func__ << std::endl;
-            return next_conduit;
-        } else {
-            std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] NO FOUND " << __func__ << std::endl;
-            //Command cmd;
-            //auto create = [ & ](auto&& mux_ptr) { cmd = mux_ptr->create(ctx_conduit, msg); };
-            //dispatch(mux_, create);
-            return conduit_to_side_b0_;//->apply( cmd );
+        if( ! found ) {
+            std::cout << "Mux.- [" << this << "] ... Next Conduit NO FOUND " << __func__ << std::endl;
+            auto create = [ & ](auto&& mux_ptr, auto&& msg_ptr)
+            {
+                auto setup_msg = mux_ptr->create(ctx_conduit, *msg_ptr);
+                this->conduit_to_side_b0_->accept( setup_msg );
+                next_conduit = nullptr;
+            };
+            doubleDispatch(mux_, v_msg, create);
         }
+        std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << next_conduit << "] " << __func__ << std::endl;
+        return next_conduit;
     }
 
     Conduit* conduit_to_side_a_;

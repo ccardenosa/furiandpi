@@ -65,12 +65,12 @@ private:
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&&  ) {}
 
-    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
+    constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
         std::cout << "Adapter.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << "] " << __func__ << std::endl;
         NextSide next;
-        auto accept = [ &msg, &next ](auto&& adapter_ptr) { next = adapter_ptr->accept( msg ); };
-        dispatch(adapter_, accept);
+        auto accept = [ & ](auto&& adapter_ptr, auto&& msg_ptr) { next = adapter_ptr->accept( *msg_ptr ); };
+        doubleDispatch(adapter_, v_msg, accept);
         return next == NextSide::a ? conduit_to_side_a_ : nullptr;
     }
 

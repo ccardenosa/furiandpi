@@ -54,12 +54,12 @@ private:
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&& b) { conduit_to_side_b_ = &b; }
 
-    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
+    constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
         std::cout << "Protocol.-  [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
         NextSide next;
-        auto accept = [ &msg, &next ](auto&& protocol_ptr) { next = protocol_ptr->accept( msg ); };
-        dispatch(protocol_, accept);
+        auto accept = [ & ](auto&& protocol_ptr, auto&& msg_ptr) { next = protocol_ptr->accept( *msg_ptr ); };
+        doubleDispatch(protocol_, v_msg, accept);
 
         switch( next )
         {

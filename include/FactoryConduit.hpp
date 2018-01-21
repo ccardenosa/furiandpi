@@ -61,15 +61,15 @@ private:
     constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
     constexpr void setSideB(auto&& b) { conduit_to_side_b_ = &b; }
 
-    constexpr auto accept(auto&& msg, Conduit* ctx_conduit)
+    constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
         std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
-        auto accept = [ &msg ](auto&& factory_ptr) { factory_ptr->accept( msg ); };
-        dispatch(factory_, accept);
-
         Conduit* next;
-        auto create = [ & ](auto&& factory_ptr) { next = factory_ptr->create(this->conduit_to_side_a_, this->conduit_to_side_b_); };
-        dispatch(factory_, create);
+        auto accept = [ & ](auto&& factory_ptr, auto&& msg_ptr)
+        {
+            next = factory_ptr->accept(*msg_ptr, this->conduit_to_side_a_, this->conduit_to_side_b_);
+        };
+        doubleDispatch(factory_, v_msg, accept);
         return next;
     }
 

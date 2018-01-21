@@ -1,5 +1,5 @@
-#ifndef __CONDUIT_MESSAGE__HPP__
-#define __CONDUIT_MESSAGE__HPP__
+#ifndef __FURIAN_DPI_MESSAGE__HPP__
+#define __FURIAN_DPI_MESSAGE__HPP__
 
 #include <iostream>
 #include <cstdint>
@@ -9,7 +9,6 @@ namespace furian_dpi {
 
 class Message
 {
-
 public:
 
     Message(const std::string& msg, bool uplink)
@@ -42,4 +41,4 @@ private:
 
 }
 
-#endif // __CONDUIT_MESSAGE__HPP__
+#endif // __FURIAN_DPI_MESSAGE__HPP__

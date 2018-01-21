@@ -1,6 +1,8 @@
 #ifndef __HTTPPROTOCOL_CONDUIT__HPP__
 #define __HTTPPROTOCOL_CONDUIT__HPP__
 
+#include "Message.hpp"
+
 #include <iostream>
 
 namespace furian_dpi {
@@ -12,8 +14,9 @@ public:
     constexpr auto accept(auto&& msg)
     {
         std::cout << "HTTPProtocol.-  [" << this << "] " << __func__ << std::endl;
-        msg.append( "HTTPProtocol" );
-        return msg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
+        auto& emsg = msg.get();
+        emsg.append( "HTTPProtocol" );
+        return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
     }
 
 private:
