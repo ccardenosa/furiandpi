@@ -1,12 +1,17 @@
 #include "TCPConnectionFactoryConduit.hpp"
 #include "ConduitTypes.hpp"
+#include "ConduitPool.hpp"
+
+#include <type_traits>
 
 namespace furian_dpi {
 
 conduits::Conduit* TCPConnectionFactory::create(conduits::Setup<Message>& msg, conduits::Conduit* a, conduits::Conduit* b)
 {
     using namespace conduits;
-    static Conduit p2{ Protocol{ TCPProtocol{} } }, p3{ Protocol{ HTTPProtocol{} } };
+    auto& p2 = getFromPool( Protocol{ TCPProtocol{} } );
+    auto& p3 = getFromPool( Protocol{ HTTPProtocol{} } );
+    
 
     p2.setSideA( *a );
     p2.setSideB( p3 );
