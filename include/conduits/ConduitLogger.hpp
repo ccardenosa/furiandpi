@@ -1,8 +1,6 @@
 #ifndef __CONDUIT_LOGGER__HPP__
 #define __CONDUIT_LOGGER__HPP__
 
-//#define SPDLOG_DEBUG_ON
-
 #include "spdlog/spdlog.h"
 
 #include <string>

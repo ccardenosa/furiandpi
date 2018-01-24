@@ -3,6 +3,7 @@
 
 #include "Message.hpp"
 #include "SetupMessage.hpp"
+#include "Logger.hpp"
 
 #include <unordered_map>
 #include <tuple>
@@ -22,7 +23,7 @@ public:
 
     constexpr auto accept(auto&& msg)
     {
-        std::cout << "ConnectionsMux.-  [" << this << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{:p}] accepts a new message.", static_cast<void*>(this));
         auto& emsg = msg.get();
         current_id_ = emsg.getId();
 
@@ -36,28 +37,28 @@ public:
 
     auto find() const
     {
-        std::cout << "ConnectionsMux.- ["<< this <<"] Id => [" << current_id_ << "] " << __func__ << std::endl;
         auto it = mux_table_.find( current_id_ );
         bool found = it != mux_table_.cend();
-        std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") found("<< (found?"true":"false") <<") " <<  __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{0:p}] has{1}found key {2}.", static_cast<const void*>(this), (found ? " ":" NOT "), current_id_);
         return std::pair{(found ? it->second : nullptr), found};
     }
 
     auto insert(auto&& key, conduits::Conduit* c)
     {
-        std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") " <<  __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{:p}] is going to connect new conduits.", static_cast<void*>(this));
         auto [it, inserted] = mux_table_.emplace(key, c);
-        std::cout << "ConnectionsMux.- ["<< this <<"]  [" << key << ", " << c << "] "<< (inserted?"inserted ":"NO inserted ") << __func__ << std::endl;
-        std::cout << "ConnectionsMux.- ["<< this <<"]  mux_table_.size(" << mux_table_.size() << ") " <<  __func__ << std::endl;
-        return inserted ? it->second : nullptr;
+        if( inserted ) return it->second;
+        else {
+            getLogger()->warn("The new connection for key {} was not possible.", key);
+            return static_cast<conduits::Conduit*>( nullptr );
+        }
     }
 
     auto create(conduits::Conduit* conduit_origin, auto&& msg) const
     {
-        std::cout << "ConnectionsMux.-  [" << this << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{:p}] is going to create new conduits.", static_cast<const void*>(this));
         auto& emsg = msg.get();
         return conduits::Setup<conduits::embedded_t<decltype(msg)>>{emsg, conduit_origin};
-        //return Command{ std::tuple{this, conduit_origin, static_cast<std::decay_t<decltype(msg)>*>( &msg )} };
     }
 
 private:
