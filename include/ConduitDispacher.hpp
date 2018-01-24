@@ -2,6 +2,8 @@
 #define __CONDUIT_DISPACHER__HPP__
 
 #include "ConduitVisitors.hpp"
+#include "ConduitLogger.hpp"
+
 
 #include <type_traits>
 #include <iostream>
@@ -23,21 +25,16 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Conduit> > >
     explicit Conduit(T&& c)
-#if 0
-        : conduit_{ new std::decay_t<T>{ std::move( c ) } } {}
-#else
+        : conduit_{ new std::decay_t<T>{ std::move( c ) } }
     {
-        auto p = new std::decay_t<T>{ std::move( c ) };
-        std::cout << "Conduit Cto.- [" << this << "] variant_ptr -> ["<< p << "] " << __func__ << ":" << __LINE__ << std::endl;
-        conduit_ = p;
+        SPDLOG_DEBUG(getLogger(), "New Conduit [{0:p}] created", static_cast<void*>(this));
     }
-#endif
 
     ~Conduit()
     {
         auto delete_conduit = [ & ](auto&& conduit_ptr)
         {
-            std::cout << "Conduit Dtor -> [" << this << "] variant_ptr -> ["<< conduit_ptr << "] " << __func__ << ":" << __LINE__ << std::endl;
+            SPDLOG_DEBUG(getLogger(), "Deleting Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(conduit_ptr));
             delete conduit_ptr;
         };
         dispatch(conduit_, delete_conduit);

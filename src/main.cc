@@ -1,14 +1,16 @@
-
 #include "ConduitTypes.hpp"
 #include "Message.hpp"
+#include "spdlog/spdlog.h"
 
 #include <iostream>
-
 
 int main(int argc, char* argv[])
 {
     using namespace furian_dpi;
     using namespace furian_dpi::conduits;
+
+    spdlog::set_level(spdlog::level::debug);
+    auto logger = spdlog::stdout_color_mt("main");
 
     Conduit a1{ Adapter{ NetworkAdapter{} } }, a2{ Adapter{ ApplicationAdapter{} } };
     Conduit p1{ Protocol{ IPProtocol{} } };
@@ -32,16 +34,16 @@ int main(int argc, char* argv[])
     a2.setSideA( m2 );
 
     Message greeting{"Hello word!!!", true};
-    std::cout << " --------------------------------\n";
+    logger->info( " -------------------------------- " );
     a1.accept( InformationChunk<Message>{ greeting } );
-    std::cout << " --------------------------------\n";
+    logger->info( " -------------------------------- " );
     greeting();
     Message response{"Hi There!!!", false};
-    std::cout << " --------------------------------\n";
+    logger->info( " -------------------------------- " );
     a2.accept( InformationChunk<Message>{ response } );
-    std::cout << " --------------------------------\n";
+    logger->info( " -------------------------------- " );
     response();
-    std::cout << " --------------------------------\n";
+    logger->info( " -------------------------------- " );
 
     return 0;
 }

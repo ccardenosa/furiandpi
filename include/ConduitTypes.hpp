@@ -1,6 +1,8 @@
 #ifndef __CONDUIT_TYPES__HPP__
 #define __CONDUIT_TYPES__HPP__
 
+#include "ConduitLogger.hpp"
+
 #include <variant>
 
 namespace furian_dpi::conduits {

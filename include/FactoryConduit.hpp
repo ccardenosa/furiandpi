@@ -14,24 +14,19 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Factory> > >
     explicit Factory(T&& f)
-        : conduit_to_side_a_{ nullptr }
-        , conduit_to_side_b_{ nullptr }
-#if 0
+        : conduit_to_side_a_{}
+        , conduit_to_side_b_{}
         , factory_{ new std::decay_t<T>{ std::move( f ) } }
-    {}
-#else
     {
-        auto m_ptr = new std::decay_t<T>{ std::move( f ) };
-        factory_ = m_ptr;
-        std::cout << "Factory.- Cto -> [" << m_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "New Factory Conduit [{0:p}] created", static_cast<void*>(this));
     }
-#endif
 
     Factory(Factory&& rhs)
         : conduit_to_side_a_{ std::move( rhs.conduit_to_side_a_ ) }
         , conduit_to_side_b_{ std::move( rhs.conduit_to_side_b_ ) }
         , factory_{ std::move( rhs.factory_ ) }
     {
+        SPDLOG_DEBUG(getLogger(), "Factory Conduit [{0:p}] moved", static_cast<void*>(this));
         rhs.conduit_to_side_a_ = rhs.conduit_to_side_b_ = nullptr;
         auto move_factory = [ &rhs ](auto&& factory_ptr)
         {
@@ -44,7 +39,7 @@ public:
     {
         auto delete_factory = [ & ](auto&& factory_ptr)
         {
-            std::cout << "Factory.- Delete -> [" << factory_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
+            SPDLOG_DEBUG(getLogger(), "Deleting Factory Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(factory_ptr));
             delete factory_ptr;
         };
         dispatch(factory_, delete_factory);
@@ -63,7 +58,8 @@ private:
 
     constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
-        std::cout << "Factory.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "Factory Conduit [{:p}] with [a,b] -> [{:p}, {:p}] accepts a new message.",
+                static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b_));
         Conduit* next;
         auto accept = [ & ](auto&& factory_ptr, auto&& msg_ptr)
         {

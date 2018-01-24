@@ -19,16 +19,19 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Protocol> > >
     explicit Protocol(T&& p) 
-        : conduit_to_side_a_{ nullptr }
-        , conduit_to_side_b_{ nullptr }
+        : conduit_to_side_a_{}
+        , conduit_to_side_b_{}
         , protocol_{ new std::decay_t<T>{ std::move( p ) } }
-    {}
+    {
+        SPDLOG_DEBUG(getLogger(), "New Protocol Conduit [{0:p}] created", static_cast<void*>(this));
+    }
 
     Protocol(Protocol&& rhs)
         : conduit_to_side_a_{ std::move( rhs.conduit_to_side_a_ ) }
         , conduit_to_side_b_{ std::move( rhs.conduit_to_side_b_ ) }
         , protocol_{ std::move( rhs.protocol_ ) }
     {
+        SPDLOG_DEBUG(getLogger(), "Protocol Conduit [{0:p}] moved", static_cast<void*>(this));
         rhs.conduit_to_side_a_ = rhs.conduit_to_side_b_ = nullptr;
         auto move_protocol = [ &rhs ](auto&& protocol_ptr)
         {
@@ -39,7 +42,12 @@ public:
 
     ~Protocol()
     {
-        auto delete_protocol = [](auto&& protocol_ptr) { delete protocol_ptr; };
+        auto delete_protocol = [ & ](auto&& protocol_ptr)
+        {
+            SPDLOG_DEBUG(getLogger(), "Deleting Protocol Conduit [{0:p}] with variant pointer [{1:p}]",
+                    static_cast<void*>(this), static_cast<void*>(protocol_ptr));
+            delete protocol_ptr;
+        };
         dispatch(protocol_, delete_protocol);
     }
 
@@ -56,7 +64,8 @@ private:
 
     constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
-        std::cout << "Protocol.-  [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b_ << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "Protocol Conduit [{:p}] with [a,b] -> [{:p}, {:p}] accepts a new message.",
+                static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b_));
         NextSide next;
         auto accept = [ & ](auto&& protocol_ptr, auto&& msg_ptr) { next = protocol_ptr->accept( *msg_ptr ); };
         doubleDispatch(protocol_, v_msg, accept);

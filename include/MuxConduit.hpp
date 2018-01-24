@@ -17,24 +17,19 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Mux> > >
     explicit Mux(T&& m)
-        : conduit_to_side_a_{ nullptr }
-        , conduit_to_side_b0_{ nullptr }
-#if 0
+        : conduit_to_side_a_{}
+        , conduit_to_side_b0_{}
         , mux_{ new std::decay_t<T>{ std::move( m ) } }
-    {}
-#else
     {
-        auto m_ptr = new std::decay_t<T>{ std::move( m ) };
-        mux_ = m_ptr;
-        std::cout << "Mux.- Cto -> [" << m_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "New Mux Conduit [{0:p}] created", static_cast<void*>(this));
     }
-#endif
 
     Mux(Mux&& rhs)
         : conduit_to_side_a_{ std::move( conduit_to_side_a_ ) }
         , conduit_to_side_b0_{ std::move( conduit_to_side_b0_ ) }
         , mux_{ std::move( rhs.mux_ ) }
     {
+        SPDLOG_DEBUG(getLogger(), "Mux Conduit [{0:p}] moved", static_cast<void*>(this));
         rhs.conduit_to_side_a_ = rhs.conduit_to_side_b0_ = nullptr;
         auto move_mux = [ &rhs ](auto&& mux_ptr)
         {
@@ -47,7 +42,7 @@ public:
     {
         auto delete_mux = [ & ](auto&& mux_ptr)
         {
-            std::cout << "Mux.- Delete -> [" << mux_ptr << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << conduit_to_side_b0_ << "] " << __func__ << std::endl;
+            SPDLOG_DEBUG(getLogger(), "Deleting Mux Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(mux_ptr));
             delete mux_ptr;
         };
         dispatch(mux_, delete_mux);
@@ -73,6 +68,8 @@ private:
 
     constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
+        SPDLOG_DEBUG(getLogger(), "Mux Conduit [{:p}] with [a,b0] -> [{:p}, {:p}] accepts a new message.",
+                static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b0_));
         NextSide next;
         auto accept = [ & ](auto&& mux_ptr, auto&& msg_ptr) { next = mux_ptr->accept( *msg_ptr ); };
         doubleDispatch(mux_, v_msg, accept);
@@ -88,6 +85,8 @@ private:
         dispatch(mux_, find);
         if( ! found ) {
             std::cout << "Mux.- [" << this << "] ... Next Conduit NO FOUND " << __func__ << std::endl;
+            SPDLOG_DEBUG(getLogger(), "Mux Conduit [{:p}] with [a,b0] -> [{:p}, {:p}] needs new route to be created.",
+                static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b0_));
             auto create = [ & ](auto&& mux_ptr, auto&& msg_ptr)
             {
                 auto setup_msg = mux_ptr->create(ctx_conduit, *msg_ptr);
@@ -96,7 +95,8 @@ private:
             };
             doubleDispatch(mux_, v_msg, create);
         }
-        std::cout << "Mux.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << ", " << next_conduit << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "Mux Conduit [{:p}] with [a,b] -> [{:p}, {:p}] is routing this message.",
+                static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(next_conduit));
         return next_conduit;
     }
 

@@ -19,26 +19,20 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Adapter> > >
     Adapter(T&& a)
-        : conduit_to_side_a_{ nullptr }
-#if 0
-        , adapter_{ new std::decay_t<T>{ std::move( a ) } } {}
-#else
+        : conduit_to_side_a_{}
+        , adapter_{ new std::decay_t<T>{ std::move( a ) } }
     {
-        auto a_ptr = new std::decay_t<T>{ std::move( a ) };
-        adapter_ = a_ptr;
-        std::cout << "Adapter.- Ctor -> [" << this << "] adapter_ptr -> [" << a_ptr << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "New Adapter Conduit [{0:p}] created", static_cast<void*>(this));
     }
-#endif
 
     Adapter(Adapter&& rhs)
         : conduit_to_side_a_{ std::move( rhs.conduit_to_side_a_ ) }
         , adapter_{ std::move( rhs.adapter_ ) }
     {
+        SPDLOG_DEBUG(getLogger(), "Adapter Conduit [{0:p}] moved", static_cast<void*>(this));
         rhs.conduit_to_side_a_ = nullptr;
-        //auto move_adapter = [ & ](auto&& adapter_ptr)
         auto move_adapter = [ &rhs ](auto&& adapter_ptr)
         {
-            //std::cout << "Adapter.- Move -> [" << this << "] adapter_ptr -> [" << adapter_ptr << "] to [ 0 ]" << __func__ << std::endl;
             rhs.adapter_ = static_cast<std::decay_t<decltype(adapter_ptr)>>( nullptr );
         };
         dispatch(rhs.adapter_, move_adapter);
@@ -48,7 +42,7 @@ public:
     {
         auto delete_adapter = [ & ](auto&& adapter_ptr)
         {
-            //std::cout << "Adapter.- Dtor -> [" << this << "] adapter_ptr -> [" << adapter_ptr << "] " << __func__ << std::endl;
+            SPDLOG_DEBUG(getLogger(), "Deleting Adapter Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(adapter_ptr));
             delete adapter_ptr;
         };
         dispatch(adapter_, delete_adapter);
@@ -67,7 +61,8 @@ private:
 
     constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
-        std::cout << "Adapter.- [" << this << "] conduit_to_ -> [" << conduit_to_side_a_ << "] " << __func__ << std::endl;
+        SPDLOG_DEBUG(getLogger(), "Adapter Conduit [{:p}] with [a] -> [{:p}] accepts a new message.",
+                static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_));
         NextSide next;
         auto accept = [ & ](auto&& adapter_ptr, auto&& msg_ptr) { next = adapter_ptr->accept( *msg_ptr ); };
         doubleDispatch(adapter_, v_msg, accept);

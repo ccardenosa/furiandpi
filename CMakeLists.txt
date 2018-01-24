@@ -13,10 +13,11 @@ file(GLOB SOURCES "src/*.cc")
 add_executable(furian_dpi ${SOURCES})
 include_directories(include)
 
+include(ExternalProject)
+
 ##################################
 # Download and install GoogleTest
 
-include(ExternalProject)
 ExternalProject_Add(gtest
   URL https://github.com/google/googletest/archive/release-1.8.0.zip
   # URL https://github.com/google/googletest/archive/release-1.8.0.tar.gz
@@ -44,6 +45,8 @@ add_dependencies(furian_dpi_test gtest)
 include_directories(${source_dir}/googletest/include)
 target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgtest.a)
 target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgtest_main.a)
+###target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgmock.a)
+###target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgmock_main.a)
 target_link_libraries(furian_dpi_test pthread)
 
 ##################################
@@ -54,3 +57,16 @@ enable_testing()
 add_test(NAME    furian_dpi_test
          COMMAND furian_dpi_test)
 
+##################################
+# Download and install Spdlog
+
+ExternalProject_Add(spdlog
+  URL https://github.com/gabime/spdlog/archive/v0.16.3.tar.gz 
+
+  PREFIX ${CMAKE_CURRENT_BINARY_DIR}/spdlog
+  INSTALL_COMMAND ""
+)
+ExternalProject_Get_Property(spdlog source_dir binary_dir)
+
+include_directories(${source_dir}/include)
+target_link_libraries(furian_dpi pthread)
