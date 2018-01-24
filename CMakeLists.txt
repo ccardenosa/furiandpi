@@ -11,7 +11,9 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 file(GLOB SOURCES "src/*.cc")
 add_executable(furian_dpi ${SOURCES})
+add_dependencies(furian_dpi spdlog)
 include_directories(include)
+include_directories(include/conduits)
 
 include(ExternalProject)
 
