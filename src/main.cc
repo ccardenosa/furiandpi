@@ -15,7 +15,7 @@ int main(int argc, char* argv[])
 
     Conduit a1{ Adapter{ NetworkAdapter{} } }, a2{ Adapter{ ApplicationAdapter{} } };
     Conduit p1{ Protocol{ IPProtocol{} } };
-    Conduit m1{ Mux{ ConnectionsMux{} } }, m2{ Mux{ ConnectionsMux{} } };
+    Conduit m1{ Mux{ ConnectionsLUAMux{} } }, m2{ Mux{ ConnectionsMux{} } };
     Conduit f{ Factory{ TCPConnectionFactory{} } };
 
     a1.setSideA( p1 );

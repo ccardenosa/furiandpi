@@ -11,7 +11,7 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 file(GLOB SOURCES "src/*.cc")
 add_executable(furian_dpi ${SOURCES})
-add_dependencies(furian_dpi spdlog)
+add_dependencies(furian_dpi spdlog sol2)
 include_directories(include)
 include_directories(include/conduits)
 
@@ -72,3 +72,48 @@ ExternalProject_Get_Property(spdlog source_dir binary_dir)
 
 include_directories(${source_dir}/include)
 target_link_libraries(furian_dpi pthread)
+
+##################################
+# Download and install Sol2
+# (Sol is a C++ library binding to Lua)
+
+ExternalProject_Add(sol2
+  URL https://github.com/ThePhD/sol2/archive/develop.zip
+  #URL https://github.com/ThePhD/sol2/archive/v2.19.0.tar.gz
+
+  PREFIX ${CMAKE_CURRENT_BINARY_DIR}/sol2
+  INSTALL_COMMAND ""
+)
+ExternalProject_Get_Property(sol2 source_dir binary_dir)
+
+include_directories(${source_dir}/)
+include_directories(/usr/include/lua5.3/)
+#add_dependencies(sol2 catch2)
+target_link_libraries(furian_dpi lua5.3)
+
+#####################################
+#### Download and install Catch2
+#### Catch2 stands for C++ Automated Test Cases
+###
+###ExternalProject_Add(catch2
+###  URL https://github.com/catchorg/Catch2/archive/v1.12.0.tar.gz
+###
+###  PREFIX ${CMAKE_CURRENT_BINARY_DIR}/catch2
+###  INSTALL_COMMAND ""
+###)
+###ExternalProject_Get_Property(catch2 source_dir binary_dir)
+###
+###include_directories(${source_dir}/include)
+
+#####################################
+#### Download and install vanilla lua lib
+###
+###ExternalProject_Add(vanilla_lua
+###  URL http://www.lua.org/ftp/lua-5.3.4.tar.gz
+###
+###  PREFIX ${CMAKE_CURRENT_BINARY_DIR}/vanilla_lua
+###  INSTALL_COMMAND ""
+###)
+###ExternalProject_Get_Property(vanilla_lua source_dir binary_dir)
+###
+###include_directories(${source_dir}/include)
