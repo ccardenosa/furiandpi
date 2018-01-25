@@ -2,8 +2,7 @@
 #define __CONDUIT_TYPES__HPP__
 
 #include "ConduitLogger.hpp"
-
-#include <variant>
+#include "ConduitTypesGenerators.hpp"
 
 namespace furian_dpi::conduits {
 
@@ -12,7 +11,7 @@ class Adapter;
 class Mux;
 class Factory;
 
-using conduit_type = std::variant<Protocol*, Adapter*, Mux*, Factory*>;
+using conduit_type = generate_type_from<Protocol, Adapter, Mux, Factory>;
 
 }
 
