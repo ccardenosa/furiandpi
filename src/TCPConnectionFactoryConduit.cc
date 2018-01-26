@@ -11,7 +11,6 @@ conduits::Conduit* TCPConnectionFactory::create(conduits::Setup<Message>& msg, c
     using namespace conduits;
     auto& p2 = getFromPool( Protocol{ TCPProtocol{} } );
     auto& p3 = getFromPool( Protocol{ HTTPProtocol{} } );
-    
 
     p2.setSideA( *a );
     p2.setSideB( p3 );

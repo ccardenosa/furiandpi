@@ -2,7 +2,8 @@
 #define __CONDUIT_POOL__HPP__
 
 #include <memory>
-#include <list>
+#include <functional>
+#include <forward_list>
 #include <unordered_set>
 #include <cstddef>
 
@@ -16,53 +17,49 @@ class ConduitsPool
 public:
 
     constexpr ConduitsPool(std::ptrdiff_t n = 0)
-        : pool_{}
-        , in_used_{}
+        : in_used_{}
         , free_{}
-        //, prealloc_buffer_{}
-        //, prealloc_size_{}
+        , pool_{}
     {
-        //auto [b, sz] = std::get_temporary_buffer<T>( n );
-        //prealloc_buffer_ = b;
-        //prealloc_size_ = sz;
+        augmentPoolBy( n );
     }
 
     ~ConduitsPool()
     {
-        //std::return_temporary_buffer( prealloc_buffer_ );
+        for( auto elem_ptr : in_used_ ) elem_ptr->~T();
+        for( auto p : pool_ ) free( p );
     }
 
     template<typename... Args>
     T& get(Args&&... args)
     {
-        if( free_.empty() ) {
-            auto& elem = pool_.emplace_front( std::forward<Args>(args)... );
-            auto [it, inserted] = in_used_.insert( &elem );
-            if( inserted ) return elem;
-        } else {
-            auto [it, inserted] = in_used_.insert( free_.extract( free_.cbegin() ).value() );
-            if( inserted ) {
-                (*it)->~T();
-                return *( new (*it) T{ std::forward<Args>(args)... } );
-            }
-        }
-        throw "TODO: Undefined behavior";
+        if( free_.empty() ) augmentPoolBy();
+        auto [it, inserted] = in_used_.insert( free_.extract( free_.cbegin() ).value() );
+        if( inserted ) return *( new (*it) T{ std::forward<Args>(args)... } );
+        throw std::bad_alloc();
     }
 
     void put(T& elem)
     {
+        elem.~T();
         auto [it, inserted] = free_.insert( in_used_.extract( &elem ).value() );
-        if( ! inserted ) throw "TODO: Undefined behavior";
+        if( ! inserted ) throw std::bad_alloc();
     }
 
 private:
 
-    using pool_type = std::list<T>;
-    pool_type pool_;
+    auto augmentPoolBy(std::ptrdiff_t n = 1)
+    {
+        for( auto i = 0; i < n; ++i ) {
+            auto elem_ptr = pool_.emplace_front( static_cast<T*>(std::malloc( sizeof(T) )) );
+            auto [it, inserted] = free_.insert( elem_ptr );
+            if( ! inserted ) throw std::bad_alloc();
+        }
+    }
+
     std::unordered_set<T*> in_used_;
     std::unordered_set<T*> free_;
-    T* prealloc_buffer_;
-    std::ptrdiff_t prealloc_size_;
+    std::forward_list<T*>  pool_;
 };
 
 ConduitsPool<Conduit>& getPoolInstance()
