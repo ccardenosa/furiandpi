@@ -18,8 +18,6 @@ public:
         emsg.append( "TCPProtocol" );
         return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
     }
-
-private:
 };
 
 }

@@ -9,8 +9,8 @@ namespace furian_dpi {
 conduits::Conduit* TCPConnectionFactory::create(conduits::Setup<Message>& msg, conduits::Conduit* a, conduits::Conduit* b)
 {
     using namespace conduits;
-    auto& p2 = getFromPool( Protocol{ TCPProtocol{} } );
-    auto& p3 = getFromPool( Protocol{ HTTPProtocol{} } );
+    auto& p2 = getFromPool<Conduit>( Protocol{ TCPProtocol{} } );
+    auto& p3 = getFromPool<Conduit>( Protocol{ HTTPProtocol{} } );
 
     p2.setSideA( *a );
     p2.setSideB( p3 );

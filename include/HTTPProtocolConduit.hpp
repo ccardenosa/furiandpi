@@ -18,8 +18,6 @@ public:
         emsg.append( "HTTPProtocol" );
         return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
     }
-
-private:
 };
 
 }

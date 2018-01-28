@@ -3,6 +3,7 @@
 
 #include "MuxConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
+#include "ConduitPool.hpp"
 
 #include <iostream>
 #include <type_traits>
@@ -19,7 +20,7 @@ public:
     explicit Mux(T&& m)
         : conduit_to_side_a_{}
         , conduit_to_side_b0_{}
-        , mux_{ new std::decay_t<T>{ std::move( m ) } }
+        , mux_{ &getFromPool<T>(std::forward<T>( m )) }
     {
         SPDLOG_DEBUG(getLogger(), "New Mux Conduit [{0:p}] created", static_cast<void*>(this));
     }
@@ -38,15 +39,17 @@ public:
         dispatch(rhs.mux_, move_mux);
     }
 
+#if 0
     ~Mux()
     {
         auto delete_mux = [ & ](auto&& mux_ptr)
         {
             SPDLOG_DEBUG(getLogger(), "Deleting Mux Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(mux_ptr));
-            delete mux_ptr;
+            if( mux_ptr ) putToPool( *mux_ptr );
         };
         dispatch(mux_, delete_mux);
     }
+#endif
 
     Mux(const Mux& rhs)        = delete;
     Mux& operator=(const Mux&) = delete;

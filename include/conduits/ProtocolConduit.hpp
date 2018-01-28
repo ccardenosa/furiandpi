@@ -3,6 +3,7 @@
 
 #include "ProtocolConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
+#include "ConduitPool.hpp"
 
 #include <iostream>
 #include <type_traits>
@@ -21,7 +22,7 @@ public:
     explicit Protocol(T&& p) 
         : conduit_to_side_a_{}
         , conduit_to_side_b_{}
-        , protocol_{ new std::decay_t<T>{ std::move( p ) } }
+        , protocol_{ &getFromPool<T>(std::forward<T>( p )) }
     {
         SPDLOG_DEBUG(getLogger(), "New Protocol Conduit [{0:p}] created", static_cast<void*>(this));
     }
@@ -40,16 +41,18 @@ public:
         dispatch(rhs.protocol_, move_protocol);
     }
 
+#if 0
     ~Protocol()
     {
         auto delete_protocol = [ & ](auto&& protocol_ptr)
         {
             SPDLOG_DEBUG(getLogger(), "Deleting Protocol Conduit [{0:p}] with variant pointer [{1:p}]",
                     static_cast<void*>(this), static_cast<void*>(protocol_ptr));
-            delete protocol_ptr;
+            if( protocol_ptr ) putToPool( *protocol_ptr );
         };
         dispatch(protocol_, delete_protocol);
     }
+#endif
 
     Protocol(const Protocol& rhs)        = delete;
     Protocol& operator=(const Protocol&) = delete;

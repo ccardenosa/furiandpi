@@ -3,6 +3,7 @@
 
 #include "FactoryConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
+#include "ConduitPool.hpp"
 
 #include <iostream>
 
@@ -16,7 +17,7 @@ public:
     explicit Factory(T&& f)
         : conduit_to_side_a_{}
         , conduit_to_side_b_{}
-        , factory_{ new std::decay_t<T>{ std::move( f ) } }
+        , factory_{ &getFromPool<T>(std::forward<T>( f )) }
     {
         SPDLOG_DEBUG(getLogger(), "New Factory Conduit [{0:p}] created", static_cast<void*>(this));
     }
@@ -35,15 +36,17 @@ public:
         dispatch(rhs.factory_, move_factory);
     }
 
+#if 0
     ~Factory()
     {
         auto delete_factory = [ & ](auto&& factory_ptr)
         {
             SPDLOG_DEBUG(getLogger(), "Deleting Factory Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(factory_ptr));
-            delete factory_ptr;
+            if( factory_ptr ) putToPool( *factory_ptr );
         };
         dispatch(factory_, delete_factory);
     }
+#endif
 
     Factory(const Factory& rhs)        = delete;
     Factory& operator=(const Factory&) = delete;

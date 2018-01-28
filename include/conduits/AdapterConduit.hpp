@@ -3,6 +3,7 @@
 
 #include "AdapterConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
+#include "ConduitPool.hpp"
 
 #include <type_traits>
 #include <iostream>
@@ -20,7 +21,7 @@ public:
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Adapter> > >
     Adapter(T&& a)
         : conduit_to_side_a_{}
-        , adapter_{ new std::decay_t<T>{ std::move( a ) } }
+        , adapter_{ &getFromPool<T>(std::forward<T>( a )) }
     {
         SPDLOG_DEBUG(getLogger(), "New Adapter Conduit [{0:p}] created", static_cast<void*>(this));
     }
@@ -38,15 +39,17 @@ public:
         dispatch(rhs.adapter_, move_adapter);
     }
 
+#if 0
     ~Adapter()
     {
         auto delete_adapter = [ & ](auto&& adapter_ptr)
         {
             SPDLOG_DEBUG(getLogger(), "Deleting Adapter Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(adapter_ptr));
-            delete adapter_ptr;
+            if( adapter_ptr ) putToPool( *adapter_ptr );
         };
         dispatch(adapter_, delete_adapter);
     }
+#endif
 
     Adapter(const Adapter& rhs)        = delete;
     Adapter& operator=(const Adapter&) = delete;

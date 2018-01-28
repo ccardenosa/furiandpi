@@ -3,7 +3,7 @@
 
 #include "ConduitVisitors.hpp"
 #include "ConduitLogger.hpp"
-
+#include "ConduitPool.hpp"
 
 #include <type_traits>
 #include <iostream>
@@ -25,11 +25,12 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Conduit> > >
     explicit Conduit(T&& c)
-        : conduit_{ new std::decay_t<T>{ std::move( c ) } }
+        : conduit_{ &getFromPool<T>(std::forward<T>( c )) }
     {
         SPDLOG_DEBUG(getLogger(), "New Conduit [{0:p}] created", static_cast<void*>(this));
     }
 
+#if 0
     ~Conduit()
     {
         auto delete_conduit = [ & ](auto&& conduit_ptr)
@@ -39,6 +40,7 @@ public:
         };
         dispatch(conduit_, delete_conduit);
     }
+#endif
 
     void setSideA(auto&& a)
     {
