@@ -30,7 +30,7 @@ public:
     ~ConduitsPool()
     {
         SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
-        for( auto elem_ptr : in_used_ ) elem_ptr->~T();
+        for( auto elem_ptr : in_used_ ) static_cast<T*>(elem_ptr)->~T();
         for( auto p : pool_ ) free( p );
     }
 
@@ -58,14 +58,13 @@ private:
 
     auto augmentPoolBy(std::size_t n = 1)
     {
-        for( auto i = 0; i < n; ++i )
-            free_.push_front( pool_.emplace_front( static_cast<T*>(std::malloc( sizeof(T) )) ) );
+        for( auto i = 0; i < n; ++i ) free_.push_front( pool_.emplace_front( std::malloc( sizeof(T) )) );
         SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
     }
 
-    std::unordered_set<T*> in_used_;
-    std::forward_list<T*>  free_;
-    std::forward_list<T*>  pool_;
+    std::unordered_set<void*> in_used_;
+    std::forward_list<void*>  free_;
+    std::forward_list<void*>  pool_;
 };
 
 template<typename T>
