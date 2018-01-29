@@ -7,7 +7,7 @@
 #include <functional>
 #include <forward_list>
 #include <unordered_set>
-#include <cstddef>
+#include <cstdint>
 
 template<typename T> class PrintT;
 
@@ -18,18 +18,18 @@ class ConduitsPool
 {
 public:
 
-    constexpr ConduitsPool(std::ptrdiff_t n = 0)
+    constexpr ConduitsPool(std::size_t n = 0)
         : in_used_{}
         , free_{}
         , pool_{}
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] size(free, is_use)[{}, {}] Type: \"{}\"", static_cast<void*>(this), free_.size(), in_used_.size(), typeid(T).name());
+        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
         augmentPoolBy( n );
     }
 
     ~ConduitsPool()
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] size(free, is_use)[{}, {}] Type: \"{}\"", static_cast<void*>(this), free_.size(), in_used_.size(), typeid(T).name());
+        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
         for( auto elem_ptr : in_used_ ) elem_ptr->~T();
         for( auto p : pool_ ) free( p );
     }
@@ -37,40 +37,39 @@ public:
     template<typename... Args>
     T& get(Args&&... args)
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] size(free, is_use)[{}, {}] Type: \"{}\"", static_cast<void*>(this), free_.size(), in_used_.size(), typeid(T).name());
+        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
         if( free_.empty() ) augmentPoolBy();
-        auto [it, inserted] = in_used_.insert( free_.extract( free_.cbegin() ).value() );
-        if( inserted ) return *( new (*it) T{ std::forward<Args>(args)... } );
+        auto [it, inserted] = in_used_.insert( free_.front() );
+        if( inserted ) {
+            free_.pop_front();
+            return *( new (*it) T{ std::forward<Args>(args)... } );
+        }
         throw std::bad_alloc();
     }
 
     void put(T& elem)
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] size(free, is_use)[{}, {}] Type: \"{}\"", static_cast<void*>(this), free_.size(), in_used_.size(), typeid(T).name());
+        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
         elem.~T();
-        auto [it, inserted] = free_.insert( in_used_.extract( &elem ).value() );
-        if( ! inserted ) throw std::bad_alloc();
+        free_.push_front( in_used_.extract( &elem ).value() );
     }
 
 private:
 
-    auto augmentPoolBy(std::ptrdiff_t n = 1)
+    auto augmentPoolBy(std::size_t n = 1)
     {
-        for( auto i = 0; i < n; ++i ) {
-            auto elem_ptr = pool_.emplace_front( static_cast<T*>(std::malloc( sizeof(T) )) );
-            auto [it, inserted] = free_.insert( elem_ptr );
-            if( ! inserted ) throw std::bad_alloc();
-        }
-        SPDLOG_DEBUG(getLogger(), "[{}] size(free, is_use)[{}, {}] Type: \"{}\"", static_cast<void*>(this), free_.size(), in_used_.size(), typeid(T).name());
+        for( auto i = 0; i < n; ++i )
+            free_.push_front( pool_.emplace_front( static_cast<T*>(std::malloc( sizeof(T) )) ) );
+        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
     }
 
     std::unordered_set<T*> in_used_;
-    std::unordered_set<T*> free_;
+    std::forward_list<T*>  free_;
     std::forward_list<T*>  pool_;
 };
 
 template<typename T>
-inline ConduitsPool<T>& getPoolInstance(std::ptrdiff_t n = 0)
+inline ConduitsPool<T>& getPoolInstance(std::size_t n = 0)
 {
     static ConduitsPool<T> pool{ n };
     return pool;

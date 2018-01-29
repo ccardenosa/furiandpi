@@ -19,7 +19,7 @@ class Protocol
 public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Protocol> > >
-    explicit Protocol(T&& p) 
+    explicit Protocol(T&& p)
         : conduit_to_side_a_{}
         , conduit_to_side_b_{}
         , protocol_{ &getFromPool<T>(std::forward<T>( p )) }
