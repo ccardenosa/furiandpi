@@ -10,7 +10,7 @@ int main(int argc, char* argv[])
     using namespace furian_dpi;
     using namespace furian_dpi::conduits;
 
-    spdlog::set_level(spdlog::level::debug);
+    //spdlog::set_level(spdlog::level::debug);
     auto logger = spdlog::stdout_color_mt("main");
 
     Conduit a1{ Adapter{ NetworkAdapter{} } }, a2{ Adapter{ ApplicationAdapter{} } };

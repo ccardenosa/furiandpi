@@ -5,7 +5,6 @@
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
 
-#include <iostream>
 #include <type_traits>
 
 namespace furian_dpi::conduits {
@@ -20,7 +19,7 @@ public:
     explicit Mux(T&& m)
         : conduit_to_side_a_{}
         , conduit_to_side_b0_{}
-        , mux_{ &getFromPool<T>(std::forward<T>( m )) }
+        , mux_{ new ( getFromPool<sizeof(T)>() ) T{ std::forward<T>( m ) } }
     {
         SPDLOG_DEBUG(getLogger(), "New Mux Conduit [{0:p}] created", static_cast<void*>(this));
     }
@@ -39,17 +38,19 @@ public:
         dispatch(rhs.mux_, move_mux);
     }
 
-#if 0
     ~Mux()
     {
         auto delete_mux = [ & ](auto&& mux_ptr)
         {
             SPDLOG_DEBUG(getLogger(), "Deleting Mux Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(mux_ptr));
-            if( mux_ptr ) putToPool( *mux_ptr );
+            if( mux_ptr ) {
+                using T = std::decay_t<decltype( *mux_ptr )>;
+                mux_ptr->~T();
+                putToPool<sizeof(T)>( mux_ptr );
+            }
         };
         dispatch(mux_, delete_mux);
     }
-#endif
 
     Mux(const Mux& rhs)        = delete;
     Mux& operator=(const Mux&) = delete;

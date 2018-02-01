@@ -4,16 +4,13 @@
 #include "ConduitLogger.hpp"
 
 #include <memory>
-#include <functional>
 #include <forward_list>
 #include <unordered_set>
 #include <cstdint>
 
-template<typename T> class PrintT;
-
 namespace furian_dpi::conduits {
 
-template<typename T>
+template<std::size_t RequestedSize>
 class ConduitsPool
 {
 public:
@@ -23,43 +20,43 @@ public:
         , free_{}
         , pool_{}
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
+        SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
         augmentPoolBy( n );
     }
 
     ~ConduitsPool()
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
-        for( auto elem_ptr : in_used_ ) static_cast<T*>(elem_ptr)->~T();
-        for( auto p : pool_ ) free( p );
+        for( auto p : pool_ ) std::free( p );
+        SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
     }
 
-    template<typename... Args>
-    T& get(Args&&... args)
+    void* get()
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
+        SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
         if( free_.empty() ) augmentPoolBy();
         auto [it, inserted] = in_used_.insert( free_.front() );
         if( inserted ) {
+            SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
             free_.pop_front();
-            return *( new (*it) T{ std::forward<Args>(args)... } );
+            return *it;
         }
         throw std::bad_alloc();
     }
 
-    void put(T& elem)
+    void put(void* elem)
     {
-        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
-        elem.~T();
-        free_.push_front( in_used_.extract( &elem ).value() );
+        if( elem ) {
+            SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
+            free_.push_front( in_used_.extract( elem ).value() );
+        }
     }
 
 private:
 
     auto augmentPoolBy(std::size_t n = 1)
     {
-        for( auto i = 0; i < n; ++i ) free_.push_front( pool_.emplace_front( std::malloc( sizeof(T) )) );
-        SPDLOG_DEBUG(getLogger(), "[{}] free is {}empty. in_use {} elements of type \"{}\"", static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), typeid(T).name());
+        for( auto i = 0; i < n; ++i ) free_.push_front( pool_.emplace_front( std::malloc( RequestedSize )) );
+        SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
     }
 
     std::unordered_set<void*> in_used_;
@@ -67,23 +64,26 @@ private:
     std::forward_list<void*>  pool_;
 };
 
-template<typename T>
-inline ConduitsPool<T>& getPoolInstance(std::size_t n = 0)
+template<std::size_t RequestedSize>
+inline ConduitsPool<RequestedSize>& getPoolInstance(std::size_t n = 0)
 {
-    static ConduitsPool<T> pool{ n };
+    static ConduitsPool<RequestedSize> pool{ n };
     return pool;
 }
 
-template<typename T>
-inline T& getFromPool(auto&& value)
+template<std::size_t RequestedSize>
+inline void* getFromPool()
 {
-    return getPoolInstance<T>().get( std::forward<decltype(value)>( value ) );
+    auto value = getPoolInstance<RequestedSize>().get();
+    SPDLOG_DEBUG(getLogger(), "{}[{}] value of size {}", __func__, value, RequestedSize);
+    return value;
 }
 
-template<typename T>
-inline void putToPool(T& value)
+template<std::size_t RequestedSize>
+inline void putToPool(void* value)
 {
-    return getPoolInstance<T>().put( value );
+    SPDLOG_DEBUG(getLogger(), "{}[{}] value of size {}", __func__, value, RequestedSize);
+    return getPoolInstance<RequestedSize>().put( value );
 }
 
 }

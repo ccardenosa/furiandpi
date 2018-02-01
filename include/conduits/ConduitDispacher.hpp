@@ -6,11 +6,8 @@
 #include "ConduitPool.hpp"
 
 #include <type_traits>
-#include <iostream>
 
 namespace furian_dpi::conduits {
-
-template<typename T> class PrintType;
 
 enum class NextSide { done, a, b };
 
@@ -25,22 +22,22 @@ public:
 
     template<typename T, typename = std::enable_if_t< ! std::is_same_v<std::decay_t<T>, Conduit> > >
     explicit Conduit(T&& c)
-        : conduit_{ &getFromPool<T>(std::forward<T>( c )) }
+        : conduit_{ new ( getFromPool<sizeof(T)>() ) T{ std::forward<T>( c ) } }
     {
         SPDLOG_DEBUG(getLogger(), "New Conduit [{0:p}] created", static_cast<void*>(this));
     }
 
-#if 0
     ~Conduit()
     {
         auto delete_conduit = [ & ](auto&& conduit_ptr)
         {
             SPDLOG_DEBUG(getLogger(), "Deleting Conduit [{0:p}] with variant pointer [{1:p}]", static_cast<void*>(this), static_cast<void*>(conduit_ptr));
-            delete conduit_ptr;
+            using T = std::decay_t<decltype(*conduit_ptr)>;
+            conduit_ptr->~T();
+            putToPool<sizeof(T)>( conduit_ptr );
         };
         dispatch(conduit_, delete_conduit);
     }
-#endif
 
     void setSideA(auto&& a)
     {

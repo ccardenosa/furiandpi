@@ -4,8 +4,16 @@
 #include "spdlog/spdlog.h"
 
 #include <string>
+#include <iostream>
 
 namespace furian_dpi::conduits {
+
+template<typename T, unsigned int sz = sizeof(T)> struct PrintT
+{
+    PrintT() {
+        std::cout << typeid(T).name() << " size("<< sz <<")\n";
+    }
+};
 
 inline auto getLogger(std::string logger_name = "conduits")
 {
