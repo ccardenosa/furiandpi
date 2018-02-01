@@ -1,12 +1,9 @@
 #ifndef __EMBEDDED_MESSAGE_CONDUIT__HPP__
 #define __EMBEDDED_MESSAGE_CONDUIT__HPP__
 
-#include <iostream>
 #include <type_traits>
 
 namespace furian_dpi::conduits {
-
-template<typename T> class PrintType;
 
 template<typename T>
 using embedded_t = typename std::decay_t<T>::value_type;

@@ -8,6 +8,7 @@
 
 namespace furian_dpi::conduits {
 
+template<typename T, unsigned int sz = sizeof(T)> struct PrintType;
 template<typename T, unsigned int sz = sizeof(T)> struct PrintT
 {
     PrintT() {
