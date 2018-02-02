@@ -55,7 +55,7 @@ private:
 
     auto augmentPoolBy(std::size_t n = 1)
     {
-        for( auto i = 0; i < n; ++i ) free_.push_front( pool_.emplace_front( std::malloc( RequestedSize )) );
+        for( auto i = 0u; i < n; ++i ) free_.push_front( pool_.emplace_front( std::malloc( RequestedSize )) );
         SPDLOG_DEBUG(getLogger(), "{}[{}] free is {}empty. in_use {} elements of size {}", __func__, static_cast<void*>(this), (free_.empty()?"":"NO "), in_used_.size(), RequestedSize);
     }
 
