@@ -1,7 +1,6 @@
 #ifndef __MUX_CONDUIT__HPP__
 #define __MUX_CONDUIT__HPP__
 
-#include "MuxConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
 

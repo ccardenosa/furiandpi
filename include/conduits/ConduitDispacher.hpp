@@ -1,6 +1,7 @@
 #ifndef __CONDUIT_DISPACHER__HPP__
 #define __CONDUIT_DISPACHER__HPP__
 
+#include "ConduitCommons.hpp"
 #include "ConduitVisitors.hpp"
 #include "ConduitLogger.hpp"
 #include "ConduitPool.hpp"
@@ -8,8 +9,6 @@
 #include <type_traits>
 
 namespace furian_dpi::conduits {
-
-enum class NextSide { done, a, b };
 
 class Conduit
 {

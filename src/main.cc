@@ -1,5 +1,4 @@
-//#define SPDLOG_DEBUG_ON
-#include "ConduitTypes.hpp"
+#include "FurianConduitTypes.hpp"
 #include "Message.hpp"
 #include "spdlog/spdlog.h"
 

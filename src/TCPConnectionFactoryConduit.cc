@@ -1,5 +1,4 @@
-#include "TCPConnectionFactoryConduit.hpp"
-#include "ConduitTypes.hpp"
+#include "FurianConduitTypes.hpp"
 #include "ConduitPool.hpp"
 
 #include <type_traits>

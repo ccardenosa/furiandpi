@@ -1,7 +1,6 @@
 #ifndef __PROTOCOL_CONDUIT__HPP__
 #define __PROTOCOL_CONDUIT__HPP__
 
-#include "ProtocolConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
 

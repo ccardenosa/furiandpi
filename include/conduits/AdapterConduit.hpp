@@ -1,7 +1,6 @@
 #ifndef __ADAPTER_CONDUIT__HPP__
 #define __ADAPTER_CONDUIT__HPP__
 
-#include "AdapterConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
 

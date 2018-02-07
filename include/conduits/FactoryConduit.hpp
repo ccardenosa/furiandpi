@@ -1,7 +1,6 @@
 #ifndef __FACTORY_CONDUIT__HPP__
 #define __FACTORY_CONDUIT__HPP__
 
-#include "FactoryConduitTypes.hpp"
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
 
