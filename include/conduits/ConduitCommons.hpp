@@ -1,9 +1,13 @@
 #ifndef __CONDUIT_COMMONS__HPP__
 #define __CONDUIT_COMMONS__HPP__
 
-namespace furian_dpi::conduits {
+#include "MessageTypes.hpp"
+
+namespace conduits {
 
 enum class NextSide { done, a, b };
+
+class Conduit; // Forward declaration
 
 }
 

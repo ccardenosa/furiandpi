@@ -3,12 +3,11 @@
 
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
+#include "ConduitCommons.hpp"
 
 #include <type_traits>
 
-namespace furian_dpi::conduits {
-
-class Conduit;
+namespace conduits {
 
 class Mux
 {
@@ -87,7 +86,6 @@ private:
         };
         dispatch(mux_, find);
         if( ! found ) {
-            std::cout << "Mux.- [" << this << "] ... Next Conduit NO FOUND " << __func__ << std::endl;
             SPDLOG_DEBUG(getLogger(), "Mux Conduit [{:p}] with [a,b0] -> [{:p}, {:p}] needs new route to be created.",
                 static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b0_));
             auto create = [ & ](auto&& mux_ptr, auto&& msg_ptr)

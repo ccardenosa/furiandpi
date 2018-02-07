@@ -8,7 +8,7 @@
 
 #include <variant>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename T>
 using message_type = std::variant<

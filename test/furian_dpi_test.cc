@@ -41,7 +41,7 @@ TEST(VariantTest, Visitor) {
 struct NestedElem
 {
     int* i_;
-    inline static furian_dpi::conduits::ConduitsPool<sizeof(int)> nested_pool;
+    inline static conduits::ConduitsPool<sizeof(int)> nested_pool;
     NestedElem(int i) : i_{ new ( nested_pool.get() ) int( i ) } {}
     ~NestedElem() { nested_pool.put( i_ ); }
     NestedElem(const NestedElem&) = delete;
@@ -50,7 +50,7 @@ struct NestedElem
 
 class Elem {
     inline static int counter_ = 0;
-    inline static furian_dpi::conduits::ConduitsPool<sizeof(NestedElem)> pool_;
+    inline static conduits::ConduitsPool<sizeof(NestedElem)> pool_;
     int i_;
     char c_;
     void* p_;
@@ -83,7 +83,7 @@ public:
 
 TEST(ConduitTest, Pool) {
     //spdlog::set_level(spdlog::level::debug);
-    using namespace furian_dpi::conduits;
+    using namespace conduits;
     const auto num_elem = 2;
     std::vector<Elem*> ve;
     ConduitsPool<sizeof(Elem)> pool{ num_elem };

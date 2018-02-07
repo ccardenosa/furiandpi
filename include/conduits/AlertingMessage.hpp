@@ -6,7 +6,7 @@
 #include <iostream>
 #include <type_traits>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename T>
 class Alerting : public EmbeddedMessage<T>

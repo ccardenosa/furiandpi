@@ -4,7 +4,7 @@
 #include <variant>
 #include <type_traits>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename V>
 constexpr void dispatch(V v, auto&& f)

@@ -9,9 +9,9 @@
 #include "ConnectionsMuxConduit.hpp"
 #include "ConnectionsLUAMuxConduit.hpp"
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
-using mux_type = generate_type_from<ConnectionsMux, ConnectionsLUAMux>;
+using mux_type = generate_type_from<furian_dpi::ConnectionsMux, furian_dpi::ConnectionsLUAMux>;
 
 }
 //////////////////////////////////////

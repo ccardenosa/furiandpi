@@ -6,7 +6,7 @@
 #include <iostream>
 #include <any>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename T>
 class InformationChunk : public EmbeddedMessage<T>

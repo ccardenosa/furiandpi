@@ -4,7 +4,7 @@
 #include "ConduitLogger.hpp"
 #include "ConduitTypesGenerators.hpp"
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 class Protocol;
 class Adapter;

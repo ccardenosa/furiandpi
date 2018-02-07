@@ -9,9 +9,9 @@
 #include "TCPConnectionFactoryConduit.hpp"
 #include "UDPConnectionFactoryConduit.hpp"
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
-using factory_type = generate_type_from<TCPConnectionFactory, UDPConnectionFactory>;
+using factory_type = generate_type_from<furian_dpi::TCPConnectionFactory, furian_dpi::UDPConnectionFactory>;
 
 }
 //////////////////////////////////////

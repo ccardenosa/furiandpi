@@ -2,8 +2,7 @@
 #define __UDPPPROTOCOL_CONDUIT__HPP__
 
 #include "Message.hpp"
-
-#include <iostream>
+#include "ConduitCommons.hpp"
 
 namespace furian_dpi {
 
@@ -13,13 +12,10 @@ public:
 
     constexpr auto accept(auto&& msg)
     {
-        std::cout << "UDPProtocol.-  [" << this << "] " << __func__ << std::endl;
         auto& emsg = msg.get();
         emsg.append( "UDPProtocol" );
         return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
     }
-
-private:
 };
 
 }

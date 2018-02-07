@@ -8,7 +8,7 @@
 #include <unordered_set>
 #include <cstdint>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<std::size_t RequestedSize>
 class ConduitsPool

@@ -6,7 +6,7 @@
 #include <iostream>
 #include <type_traits>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 class Conduit;
 

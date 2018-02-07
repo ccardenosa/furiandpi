@@ -6,7 +6,7 @@
 #include <variant>
 #include <type_traits>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename... T>
 using generate_type_from = std::variant<std::add_pointer_t<std::decay_t<T>>...>;

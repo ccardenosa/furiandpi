@@ -50,7 +50,7 @@ target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgtest.a)
 target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgtest_main.a)
 ###target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgmock.a)
 ###target_link_libraries(furian_dpi_test ${binary_dir}/googlemock/gtest/libgmock_main.a)
-target_link_libraries(furian_dpi_test pthread)
+target_link_libraries(furian_dpi_test pthread lua5.3)
 
 ##################################
 # Just make the test runnable with

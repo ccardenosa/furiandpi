@@ -4,18 +4,15 @@
 #include "Message.hpp"
 #include "SetupMessage.hpp"
 #include "Logger.hpp"
+#include "ConduitCommons.hpp"
 
 //3rd parties
 #include "sol.hpp"
 
 #include <unordered_map>
-#include <tuple>
 #include <type_traits>
-#include <iostream>
 
 namespace furian_dpi {
-
-namespace conduits { class Conduit; }
 
 class ConnectionsLUAMux
 {

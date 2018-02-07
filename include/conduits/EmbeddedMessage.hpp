@@ -3,7 +3,7 @@
 
 #include <type_traits>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename T>
 using embedded_t = typename std::decay_t<T>::value_type;

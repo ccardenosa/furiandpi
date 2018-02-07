@@ -6,7 +6,7 @@
 #include <string>
 #include <iostream>
 
-namespace furian_dpi::conduits {
+namespace conduits {
 
 template<typename T, unsigned int sz = sizeof(T)> struct PrintType;
 template<typename T, unsigned int sz = sizeof(T)> struct PrintT
