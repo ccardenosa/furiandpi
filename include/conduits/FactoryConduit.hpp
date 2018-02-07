@@ -57,8 +57,8 @@ private:
 
     friend Conduit;
 
-    constexpr void setSideA(auto&& a) { conduit_to_side_a_ = &a; }
-    constexpr void setSideB(auto&& b) { conduit_to_side_b_ = &b; }
+    constexpr void setSideA(Conduit& a) noexcept { conduit_to_side_a_ = &a; }
+    constexpr void setSideB(Conduit& b) noexcept { conduit_to_side_b_ = &b; }
 
     constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {

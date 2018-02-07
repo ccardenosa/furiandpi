@@ -49,10 +49,10 @@ public:
         return std::pair{(found ? it->second : nullptr), found};
     }
 
-    auto insert(auto&& key, conduits::Conduit* c)
+    auto insert(auto&& key, conduits::Conduit& c)
     {
         SPDLOG_DEBUG(getLogger(), "ConnectionsLUAMux [{:p}] is going to connect new conduits.", static_cast<void*>(this));
-        auto [it, inserted] = mux_table_.emplace(key, c);
+        auto [it, inserted] = mux_table_.emplace(key, &c);
         if( inserted ) return it->second;
         else {
             getLogger()->warn("The new connection for key {} was not possible.", key);

@@ -59,9 +59,9 @@ private:
 
     friend Conduit;
 
-    constexpr void setSideA(auto&& a)  { conduit_to_side_a_  = &a; }
-    constexpr void setSideB(auto&& b0) { conduit_to_side_b0_ = &b0; }
-    constexpr auto insertInSideB(auto&& key, auto&& b)
+    constexpr void setSideA(Conduit&  a) noexcept { conduit_to_side_a_  = &a; }
+    constexpr void setSideB(Conduit& b0) noexcept { conduit_to_side_b0_ = &b0; }
+    constexpr auto insertInSideB(auto&& key, Conduit& b)
     {
         Conduit* next;
         auto insert = [ & ](auto&& mux_ptr) { next = mux_ptr->insert(key, b); };

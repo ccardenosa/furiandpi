@@ -38,18 +38,18 @@ public:
         dispatch(conduit_, delete_conduit);
     }
 
-    void setSideA(auto&& a)
+    void setSideA(auto&& a) noexcept
     {
         auto set_a = [ &a ](auto&& conduit_ptr) { conduit_ptr->setSideA( a ); };
         dispatch(conduit_, set_a);
     }
-    void setSideB(auto&& b)
+    void setSideB(auto&& b) noexcept
     {
         auto set_b = [ &b ](auto&& conduit_ptr) { conduit_ptr->setSideB( b ); };
         dispatch(conduit_, set_b);
     }
 
-    constexpr bool insertInSideB(auto&& key, auto&& b)
+    constexpr bool insertInSideB(auto&& key, Conduit& b)
     {
         Conduit* next;
         auto insert_b = [ & ](auto&& conduit_ptr) { next = conduit_ptr->insertInSideB(key, b); };
