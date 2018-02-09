@@ -11,11 +11,7 @@
 #include "TCPProtocolConduit.hpp"
 #include "HTTPProtocolConduit.hpp"
 
-namespace conduits {
-
-using protocol_type = generate_type_from<furian_dpi::IPProtocol, furian_dpi::UDPProtocol, furian_dpi::TCPProtocol, furian_dpi::HTTPProtocol>;
-
-}
+GENERATE_PROTOCOL_CONDUITS( furian_dpi::IPProtocol, furian_dpi::UDPProtocol, furian_dpi::TCPProtocol, furian_dpi::HTTPProtocol );
 //////////////////////////////////////
 
 #endif //__PROTOCOL_CONDUIT_TYPES__HPP__

@@ -9,11 +9,7 @@
 #include "ApplicationAdapterConduit.hpp"
 #include "NetworkAdapterConduit.hpp"
 
-namespace conduits {
-
-using adapter_type = generate_type_from<furian_dpi::NetworkAdapter, furian_dpi::ApplicationAdapter>;
-
-}
+GENERATE_ADAPTER_CONDUITS( furian_dpi::NetworkAdapter, furian_dpi::ApplicationAdapter );
 //////////////////////////////////////
 
 #endif //__ADAPTER_CONDUIT_TYPES__HPP__

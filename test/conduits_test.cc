@@ -1,7 +1,7 @@
 #include "gtest/gtest.h"
 #include "Logger.hpp"
-#include "ConduitTypesGenerators.hpp"
 
+#include "ConduitTypesGenerators.hpp"
 #include "sol.hpp"
 
 #include <unordered_map>
@@ -208,14 +208,10 @@ struct HTTPProtocol
 // Conduit Types
 //////////////////////////////////////
 
-namespace conduits {
-
-using adapter_type  = generate_type_from<NetworkAdapter, ApplicationAdapter>;
-using factory_type  = generate_type_from<TCPConnectionFactory>;
-using mux_type      = generate_type_from<ConnectionsMux, ConnectionsLUAMux>;
-using protocol_type = generate_type_from<IPProtocol, TCPProtocol, HTTPProtocol>;
-
-}
+GENERATE_ADAPTER_CONDUITS(  NetworkAdapter, ApplicationAdapter    );
+GENERATE_FACTORY_CONDUITS(  TCPConnectionFactory                  );
+GENERATE_MUX_CONDUITS(      ConnectionsMux, ConnectionsLUAMux     );
+GENERATE_PROTOCOL_CONDUITS( IPProtocol, TCPProtocol, HTTPProtocol );
 
 #include "ConduitTypes.hpp"
 
