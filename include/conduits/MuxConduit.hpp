@@ -3,7 +3,7 @@
 
 #include "ConduitVisitors.hpp"
 #include "ConduitPool.hpp"
-#include "ConduitCommons.hpp"
+#include "ConduitFwd.hpp"
 
 #include <type_traits>
 

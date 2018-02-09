@@ -2,7 +2,7 @@
 #define __IPPROTOCOL_CONDUIT__HPP__
 
 #include "Message.hpp"
-#include "ConduitCommons.hpp"
+#include "ConduitFwd.hpp"
 
 namespace furian_dpi {
 

@@ -4,7 +4,7 @@
 #include "Message.hpp"
 #include "SetupMessage.hpp"
 #include "Logger.hpp"
-#include "ConduitCommons.hpp"
+#include "ConduitFwd.hpp"
 
 //3rd parties
 #include "sol.hpp"

@@ -1,7 +1,7 @@
 #ifndef __CONDUIT_DISPACHER__HPP__
 #define __CONDUIT_DISPACHER__HPP__
 
-#include "ConduitCommons.hpp"
+#include "ConduitFwd.hpp"
 #include "ConduitVisitors.hpp"
 #include "ConduitLogger.hpp"
 #include "ConduitPool.hpp"

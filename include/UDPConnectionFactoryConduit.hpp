@@ -3,7 +3,7 @@
 
 #include "Message.hpp"
 #include "SetupMessage.hpp"
-#include "ConduitCommons.hpp"
+#include "ConduitFwd.hpp"
 
 namespace furian_dpi {
 
