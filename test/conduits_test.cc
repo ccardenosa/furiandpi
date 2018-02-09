@@ -16,8 +16,9 @@ class Message
 {
 public:
 
-    Message(const std::string& msg, bool uplink)
+    Message(int id, const std::string& msg, bool uplink)
         : msg_{ msg }
+        , id_{ id }
         , uplink_{ uplink }
         , second_mux_{ false }
     {}
@@ -27,7 +28,7 @@ public:
         std::cout << (uplink_ ? "Uplink message: " : "Downlink message: " ) << msg_ << std::endl;
     }
 
-    constexpr auto getId() const noexcept { return 10; }
+    constexpr auto getId() const noexcept { return id_; }
     constexpr bool isUpLink() const noexcept { return uplink_; }
     constexpr bool isSecondMux() const noexcept { return second_mux_; }
     constexpr void setSecondMux() noexcept { second_mux_ = true; }
@@ -40,6 +41,7 @@ public:
 private:
 
     std::string msg_;
+    int id_;
     bool uplink_;
     bool second_mux_;
 };
@@ -155,7 +157,7 @@ public:
     {
         SPDLOG_DEBUG(furian_dpi::getLogger(), "ConnectionsLUAMux [{:p}] accepts a new message.", static_cast<void*>(this));
         auto& emsg = msg.get();
-        lua.set_function("getId", [ & ]{ this->current_id_ = 10; });
+        lua.set_function("getId", [ & ]{ this->current_id_ = emsg.getId(); });
         lua.script("getId()");
 
         emsg.append( "ConnectionsLUAMux" );
@@ -275,15 +277,14 @@ TEST(ConduitTest, SimpleMessages) {
 
     a2.setSideA( m2 );
 
-    Message greeting{"Hello word!!!", true};
-    logger->info( " -------------------------------- " );
-    a1.accept( InformationChunk<Message>{ greeting } );
-    logger->info( " -------------------------------- " );
-    greeting();
-    Message response{"Hi There!!!", false};
-    logger->info( " -------------------------------- " );
-    a2.accept( InformationChunk<Message>{ response } );
-    logger->info( " -------------------------------- " );
-    response();
-    logger->info( " -------------------------------- " );
+    for( auto msg_cnt = 0; msg_cnt < 10; ++msg_cnt) {
+        Message greeting{msg_cnt, "Hello word!!!", true};
+        logger->info( " -------------- {} ------------------ ", msg_cnt );
+        a1.accept( InformationChunk<Message>{ greeting } );
+        greeting();
+        Message response{msg_cnt, "Hi There!!!", false};
+        logger->info( " -------------- {} ------------------ ", msg_cnt );
+        a2.accept( InformationChunk<Message>{ response } );
+        response();
+    }
 }
