@@ -15,6 +15,17 @@ public:
 
     explicit InformationChunk(T& m)
         : EmbeddedMessage<T>{ m } {}
+
+    static void* operator new(std::size_t sz)
+    {
+        return getFromPool<sizeof(InformationChunk)>();
+    }
+
+    static void operator delete(void* p)
+    {
+        putToPool<sizeof(InformationChunk)>( p );
+    }
+
 };
 
 }

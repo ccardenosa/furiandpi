@@ -68,7 +68,11 @@ private:
         SPDLOG_DEBUG(getLogger(), "Protocol Conduit [{:p}] with [a,b] -> [{:p}, {:p}] accepts a new message.",
                 static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b_));
         NextSide next;
-        auto accept = [ & ](auto&& protocol_ptr, auto&& msg_ptr) { next = protocol_ptr->accept( *msg_ptr ); };
+        auto accept = [ & ](auto&& protocol_ptr, auto&& msg_ptr)
+        {
+            auto [ nx_side, nx_msg ] = protocol_ptr->accept( *msg_ptr );
+            next = nx_side; v_msg = nx_msg;
+        };
         doubleDispatch(protocol_, v_msg, accept);
 
         switch( next )

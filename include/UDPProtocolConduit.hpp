@@ -14,7 +14,7 @@ public:
     {
         auto& emsg = msg.get();
         emsg.append( "UDPProtocol" );
-        return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
+        return std::pair{ (emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a), &msg };
     }
 };
 

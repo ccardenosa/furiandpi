@@ -57,6 +57,14 @@ public:
         return next;
     }
 
+    constexpr Conduit* eraseFromSideB(auto&& key)
+    {
+        Conduit* next;
+        auto erase_b = [ & ](auto&& conduit_ptr) { next = conduit_ptr->eraseFromSideB( key ); };
+        dispatchFor<Mux*>(conduit_, erase_b);
+        return next;
+    }
+
     constexpr void accept(auto&& msg)
     {
         auto v_msg = message_type<embedded_t<decltype(msg)>>{ &msg };

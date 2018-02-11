@@ -13,8 +13,26 @@ class Release : public EmbeddedMessage<T>
 {
 public:
 
-    explicit Release(T& m)
-        : EmbeddedMessage<T>{ m } {}
+    Release(T& m, Conduit* c)
+        : EmbeddedMessage<T>{ m }
+        , conduit_origin_{ c }
+    {}
+
+    auto getOrigin() const { return conduit_origin_; }
+
+    static void* operator new(std::size_t sz)
+    {
+        return getFromPool<sizeof(Release)>();
+    }
+
+    static void operator delete(void* p)
+    {
+        putToPool<sizeof(Release)>( p );
+    }
+
+private:
+
+    Conduit* conduit_origin_;
 };
 
 }

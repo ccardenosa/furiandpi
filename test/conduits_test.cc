@@ -8,6 +8,7 @@
 #include <type_traits>
 #include <iostream>
 
+template<typename T> struct PrintType;
 //////////////////////////////////////
 // Actual Message
 //////////////////////////////////////
@@ -25,7 +26,7 @@ public:
 
     void operator()() const
     {
-        std::cout << (uplink_ ? "Uplink message: " : "Downlink message: " ) << msg_ << std::endl;
+        std::cout << "Message Id: " << id_ << (uplink_ ? ". Uplink message: " : ". Downlink message: " ) << msg_ << std::endl;
     }
 
     constexpr auto getId() const noexcept { return id_; }
@@ -50,10 +51,8 @@ private:
 // Adaptors
 //////////////////////////////////////
 
-class NetworkAdapter
+struct NetworkAdapter
 {
-public:
-
     constexpr auto accept(auto&& msg)
     {
         auto& emsg = msg.get();
@@ -83,13 +82,15 @@ public:
     constexpr conduits::Conduit* accept(auto&& msg, conduits::Conduit* a, conduits::Conduit* b)
     {
         using T = std::decay_t<decltype(msg)>;
-        if constexpr (std::is_same_v<T, conduits::Setup<Message>>) return create(msg, a, b);
+        if      constexpr (std::is_same_v<T, conduits::Setup<Message>>) return create(msg, a, b);
+        else if constexpr (std::is_same_v<T, conduits::Release<Message>>) clean(msg, a, b);
         return nullptr;
     }
 
 private:
 
     conduits::Conduit* create(conduits::Setup<Message>& msg, conduits::Conduit* a, conduits::Conduit* b);
+    void clean(conduits::Release<Message>& msg, conduits::Conduit* a, conduits::Conduit* b);
 };
 
 //////////////////////////////////////
@@ -107,21 +108,17 @@ public:
     {
         SPDLOG_DEBUG(furian_dpi::getLogger(), "ConnectionsMux [{:p}] accepts a new message.", static_cast<void*>(this));
         auto& emsg = msg.get();
-        current_id_ = emsg.getId();
-
         emsg.append( "ConnectionsMux" );
         if( emsg.isSecondMux() ) return conduits::NextSide::a;
         emsg.setSecondMux();
         return conduits::NextSide::b;
     }
 
-    key_type getKey() const noexcept { return current_id_; }
-
-    auto find() const
+    auto find(auto&& msg) const
     {
-        auto it = mux_table_.find( current_id_ );
+        auto it = mux_table_.find( msg.get().getId() );
         bool found = it != mux_table_.cend();
-        SPDLOG_DEBUG(furian_dpi::getLogger(), "ConnectionsMux [{0:p}] has{1}found key {2}.", static_cast<const void*>(this), (found ? " ":" NOT "), current_id_);
+        SPDLOG_DEBUG(furian_dpi::getLogger(), "ConnectionsMux [{0:p}] has{1}found key {2}.", static_cast<const void*>(this), (found ? " ":" NOT "), msg.get().getId());
         return std::pair{(found ? it->second : nullptr), found};
     }
 
@@ -143,9 +140,19 @@ public:
         return conduits::Setup<conduits::embedded_t<decltype(msg)>>{emsg, conduit_origin};
     }
 
+    auto erase(auto&& key)
+    {
+        SPDLOG_DEBUG(furian_dpi::getLogger(), "ConnectionsMux [{:p}] is going to release connected conduits.", static_cast<void*>(this));
+        auto it = mux_table_.find( key );
+        if( it != mux_table_.cend() ) {
+            mux_table_.erase( it );
+            return it->second;
+        } else
+            return static_cast<conduits::Conduit*>( nullptr );
+    }
+
 protected:
 
-    key_type current_id_ = 0;
     using mux_table_type = std::unordered_map<key_type, conduits::Conduit*>;
     mux_table_type mux_table_;
 };
@@ -157,10 +164,8 @@ public:
     {
         SPDLOG_DEBUG(furian_dpi::getLogger(), "ConnectionsLUAMux [{:p}] accepts a new message.", static_cast<void*>(this));
         auto& emsg = msg.get();
-        lua.set_function("getId", [ & ]{ this->current_id_ = emsg.getId(); });
+        lua.set_function("getId", [ & ]{ emsg.append( "ConnectionsLUAMux" ); });
         lua.script("getId()");
-
-        emsg.append( "ConnectionsLUAMux" );
         if( emsg.isSecondMux() ) return conduits::NextSide::a;
         emsg.setSecondMux();
         return conduits::NextSide::b;
@@ -180,7 +185,7 @@ struct IPProtocol
     {
         auto& emsg = msg.get();
         emsg.append( "IPProtocol" );
-        return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
+        return std::pair{ (emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a), &msg };
     }
 };
 
@@ -190,7 +195,7 @@ struct TCPProtocol
     {
         auto& emsg = msg.get();
         emsg.append( "TCPProtocol" );
-        return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
+        return std::pair{ (emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a), &msg };
     }
 };
 
@@ -200,7 +205,7 @@ struct HTTPProtocol
     {
         auto& emsg = msg.get();
         emsg.append( "HTTPProtocol" );
-        return emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a;
+        return std::pair{ (emsg.isUpLink() ? conduits::NextSide::b : conduits::NextSide::a), &msg };
     }
 };
 
@@ -232,13 +237,23 @@ inline conduits::Conduit* TCPConnectionFactory::create(conduits::Setup<Message>&
     p3.setSideB( *b );
 
     auto& emsg = msg.get();
-    emsg.append( "TCPConnectionFactory" );
+    emsg.append( "TCPConnectionFactory: Setup" );
 
     auto key = emsg.getId();
     if( emsg.isUpLink() )
         return a->insertInSideB(key, p2) && b->insertInSideB(key, p3) ? &p2 : nullptr;
     else
         return a->insertInSideB(key, p2) && b->insertInSideB(key, p3) ? &p3 : nullptr;
+}
+
+void TCPConnectionFactory::clean(conduits::Release<Message>& msg, conduits::Conduit* a, conduits::Conduit* b)
+{
+    auto& emsg = msg.get();
+    emsg.append( "TCPConnectionFactory: Release" );
+    auto key = emsg.getId();
+    using namespace conduits;
+    putToPool<sizeof(Conduit)>( a->eraseFromSideB( key ) );
+    putToPool<sizeof(Conduit)>( b->eraseFromSideB( key ) );
 }
 
 //////////////////////////////////////

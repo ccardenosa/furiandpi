@@ -22,21 +22,17 @@ public:
     {
         SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{:p}] accepts a new message.", static_cast<void*>(this));
         auto& emsg = msg.get();
-        current_id_ = emsg.getId();
-
         emsg.append( "ConnectionsMux" );
         if( emsg.isSecondMux() ) return conduits::NextSide::a;
         emsg.setSecondMux();
         return conduits::NextSide::b;
     }
 
-    key_type getKey() const noexcept { return current_id_; }
-
-    auto find() const
+    auto find(auto&& msg) const
     {
-        auto it = mux_table_.find( current_id_ );
+        auto it = mux_table_.find( msg.get().getId() );
         bool found = it != mux_table_.cend();
-        SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{0:p}] has{1}found key {2}.", static_cast<const void*>(this), (found ? " ":" NOT "), current_id_);
+        SPDLOG_DEBUG(getLogger(), "ConnectionsMux [{0:p}] has{1}found key {2}.", static_cast<const void*>(this), (found ? " ":" NOT "), msg.get().getId());
         return std::pair{(found ? it->second : nullptr), found};
     }
 
@@ -60,7 +56,6 @@ public:
 
 private:
 
-    key_type current_id_ = 0;
     using mux_table_type = std::unordered_map<key_type, conduits::Conduit*>;
     mux_table_type mux_table_;
 };

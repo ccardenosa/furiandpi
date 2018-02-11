@@ -15,12 +15,22 @@ class Setup : public EmbeddedMessage<T>
 {
 public:
 
-    explicit Setup(T& m, Conduit* c)
+    Setup(T& m, Conduit* c)
         : EmbeddedMessage<T>{ m }
         , conduit_origin_{ c }
     {}
 
     auto getOrigin() const { return conduit_origin_; }
+
+    static void* operator new(std::size_t sz)
+    {
+        return getFromPool<sizeof(Setup)>();
+    }
+
+    static void operator delete(void* p)
+    {
+        putToPool<sizeof(Setup)>( p );
+    }
 
 private:
 

@@ -13,8 +13,24 @@ class Alerting : public EmbeddedMessage<T>
 {
 public:
 
-    explicit Alerting(T& m)
-        : EmbeddedMessage<T>{ m } {}
+    Alerting(T& m, Conduit* c)
+        : EmbeddedMessage<T>{ m }
+        , conduit_origin_{ c }
+    {}
+
+    static void* operator new(std::size_t sz)
+    {
+        return getFromPool<sizeof(Alerting)>();
+    }
+
+    static void operator delete(void* p)
+    {
+        putToPool<sizeof(Alerting)>( p );
+    }
+
+private:
+
+    Conduit* conduit_origin_;
 };
 
 }

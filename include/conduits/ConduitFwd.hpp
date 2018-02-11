@@ -5,7 +5,7 @@
 
 namespace conduits {
 
-enum class NextSide { done, a, b };
+enum class NextSide { done, a, b, b0 };
 
 class Conduit; // Forward declaration
 

@@ -68,6 +68,14 @@ private:
         return next;
     }
 
+    constexpr auto eraseFromSideB(auto&& key)
+    {
+        Conduit* erased;
+        auto erase = [ & ](auto&& mux_ptr) { erased = mux_ptr->erase( key ); };
+        dispatch(mux_, erase);
+        return erased;
+    }
+
     constexpr auto accept(auto&& v_msg, Conduit* ctx_conduit)
     {
         SPDLOG_DEBUG(getLogger(), "Mux Conduit [{:p}] with [a,b0] -> [{:p}, {:p}] accepts a new message.",
@@ -75,16 +83,23 @@ private:
         NextSide next;
         auto accept = [ & ](auto&& mux_ptr, auto&& msg_ptr) { next = mux_ptr->accept( *msg_ptr ); };
         doubleDispatch(mux_, v_msg, accept);
-        if( next == NextSide::a ) return conduit_to_side_a_;
+        switch( next ) {
+            case NextSide::a:  return conduit_to_side_a_;
+            case NextSide::b0: return conduit_to_side_b0_;
+            default: return accept_default(v_msg, ctx_conduit);
+        }
+    }
 
+    constexpr auto accept_default(auto&& v_msg, Conduit* ctx_conduit)
+    {
         Conduit* next_conduit;
         bool found;
-        auto find = [ &next_conduit, &found ](auto&& mux_ptr)
+        auto find = [ & ](auto&& mux_ptr, auto&& msg_ptr)
         {
-            auto [nx, f] = mux_ptr->find();
+            auto [nx, f] = mux_ptr->find( *msg_ptr );
             next_conduit = nx; found = f;
         };
-        dispatch(mux_, find);
+        doubleDispatch(mux_, v_msg, find);
         if( ! found ) {
             SPDLOG_DEBUG(getLogger(), "Mux Conduit [{:p}] with [a,b0] -> [{:p}, {:p}] needs new route to be created.",
                 static_cast<void*>(this), static_cast<void*>(conduit_to_side_a_), static_cast<void*>(conduit_to_side_b0_));
